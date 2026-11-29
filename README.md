@@ -19,6 +19,14 @@
 
 ---
 
+## 仓库与发布
+
+- 代码仓库：<https://github.com/skvior-bot/alonelife>
+- 试玩包：<https://github.com/skvior-bot/alonelife/releases/tag/v0.1.0-alpha.1>（Windows x86_64）
+- **不入库的目录**：`ref/`（作者原稿与手绘参考）、`留档/`（阶段备份）、`tools/Godot_Linux/`（引擎下载包）、`.godot/`（导入缓存）。这些只在本地保留，已在 `.gitignore` 中排除。
+
+---
+
 ## 工程目录导航
 
 ```text
