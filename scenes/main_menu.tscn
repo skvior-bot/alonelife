@@ -1,0 +1,106 @@
+[gd_scene format=3 uid="uid://bnwlgppij4wjl"]
+
+[ext_resource type="Script" uid="uid://c6tmb5f6uphme" path="res://scripts/main_menu.gd" id="1_l6cm7"]
+[ext_resource type="PackedScene" uid="uid://dbq5bx32ludd6" path="res://scenes/settings_menu.tscn" id="2_ekxnf"]
+[ext_resource type="FontFile" uid="uid://cit8eond8ake1" path="res://fonts/Fraunces-Italic[SOFT,WONK,opsz,wght].ttf" id="2_wu84c"]
+[ext_resource type="FontFile" uid="uid://co8m8bli7mav0" path="res://fonts/LXGWWenKai-Medium.ttf" id="3_wu84c"]
+[ext_resource type="PackedScene" uid="uid://7h8b3p2wcc00" path="res://scenes/save_menu.tscn" id="4_8ln24"]
+[ext_resource type="Theme" uid="uid://cgv888ton1iam" path="res://assets/ui/styles/alonelife_theme.tres" id="100_alonelife_theme"]
+
+[sub_resource type="FontVariation" id="FontVariation_labj1"]
+base_font = ExtResource("3_wu84c")
+spacing_glyph = 1
+
+[sub_resource type="FontVariation" id="FontVariation_eul2g"]
+base_font = ExtResource("3_wu84c")
+spacing_glyph = 7
+
+[node name="MainMenu" type="Control" unique_id=1418380561]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("100_alonelife_theme")
+script = ExtResource("1_l6cm7")
+
+[node name="Background" type="ColorRect" parent="." unique_id=1176616046]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.94509804, 0.92941177, 0.9490196, 1)
+
+[node name="Title" type="Label" parent="." unique_id=1654998996]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -95.0
+offset_top = 68.0
+offset_right = 95.0
+offset_bottom = 126.0
+grow_horizontal = 2
+theme_override_colors/font_color = Color(0.29411766, 0.2509804, 0.32941177, 1)
+theme_override_fonts/font = ExtResource("2_wu84c")
+theme_override_font_sizes/font_size = 42
+text = "AloneLife"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="MenuButtons" type="VBoxContainer" parent="." unique_id=666662781]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -63.0
+offset_top = -76.0
+offset_right = 63.0
+offset_bottom = 180.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 24
+
+[node name="Start" type="Button" parent="MenuButtons" unique_id=1032715077]
+layout_mode = 2
+theme_type_variation = &"MainMenuButton"
+theme_override_fonts/font = SubResource("FontVariation_labj1")
+text = "开始游戏"
+icon_alignment = 1
+
+[node name="Continue" type="Button" parent="MenuButtons" unique_id=1005532292]
+layout_mode = 2
+theme_type_variation = &"MainMenuButton"
+theme_override_fonts/font = SubResource("FontVariation_labj1")
+text = "继续游戏"
+icon_alignment = 1
+
+[node name="Setting" type="Button" parent="MenuButtons" unique_id=1187275405]
+layout_mode = 2
+theme_type_variation = &"MainMenuButton"
+theme_override_fonts/font = SubResource("FontVariation_eul2g")
+text = "设置"
+icon_alignment = 1
+
+[node name="Exit" type="Button" parent="MenuButtons" unique_id=469076154]
+layout_mode = 2
+theme_type_variation = &"MainMenuButton"
+theme_override_fonts/font = ExtResource("3_wu84c")
+text = "退出游戏"
+icon_alignment = 1
+
+[node name="SaveMenu" parent="." unique_id=753884904 instance=ExtResource("4_8ln24")]
+visible = false
+
+[node name="SettingsMenu" parent="." unique_id=1225249473 instance=ExtResource("2_ekxnf")]
+visible = false
+
+[connection signal="pressed" from="MenuButtons/Start" to="." method="_on_start_pressed"]
+[connection signal="pressed" from="MenuButtons/Continue" to="." method="_on_continue_pressed"]
+[connection signal="pressed" from="MenuButtons/Setting" to="." method="_on_setting_pressed"]
+[connection signal="pressed" from="MenuButtons/Exit" to="." method="_on_exit_pressed"]

@@ -1,0 +1,141 @@
+[gd_resource type="Theme" format=3 uid="uid://cgv888ton1iam"]
+
+[ext_resource type="StyleBox" path="res://assets/ui/styles/buttons/button_normal.tres" id="1"]
+[ext_resource type="StyleBox" uid="uid://1jkdjrmobq17" path="res://assets/ui/styles/buttons/button_hover.tres" id="2"]
+[ext_resource type="StyleBox" path="res://assets/ui/styles/buttons/button_pressed.tres" id="3"]
+[ext_resource type="StyleBox" uid="uid://d4frbsq0fmgsc" path="res://assets/ui/styles/buttons/button_focus.tres" id="4"]
+[ext_resource type="StyleBox" path="res://assets/ui/styles/panels/menu_panel.tres" id="5"]
+[ext_resource type="StyleBox" path="res://assets/ui/styles/sliders/track.tres" id="6"]
+[ext_resource type="StyleBox" path="res://assets/ui/styles/sliders/grabber_area.tres" id="7"]
+[ext_resource type="StyleBox" path="res://assets/ui/styles/sliders/grabber_area_highlight.tres" id="8"]
+[ext_resource type="StyleBox" path="res://assets/ui/styles/inputs/volume_normal.tres" id="9"]
+[ext_resource type="StyleBox" path="res://assets/ui/styles/inputs/volume_focus.tres" id="10"]
+[ext_resource type="Texture2D" uid="uid://dxg1nm8ri4ixs" path="res://assets/ui/icons/slider_grabber.svg" id="11"]
+[ext_resource type="Texture2D" uid="uid://e1xbg70josbr" path="res://assets/ui/icons/slider_grabber_highlight.svg" id="12"]
+[ext_resource type="Texture2D" uid="uid://yt57rmnlfiyy" path="res://assets/ui/icons/slider_grabber_disabled.svg" id="13"]
+[ext_resource type="StyleBox" path="res://assets/ui/styles/buttons/mute_normal.tres" id="14"]
+[ext_resource type="StyleBox" path="res://assets/ui/styles/buttons/mute_hover.tres" id="15"]
+[ext_resource type="StyleBox" path="res://assets/ui/styles/buttons/mute_focus.tres" id="16"]
+[ext_resource type="StyleBox" path="res://assets/ui/styles/buttons/mute_pressed.tres" id="17"]
+[ext_resource type="StyleBox" uid="uid://csrvldy1luuns" path="res://assets/ui/styles/panels/confirm_panel.tres" id="18"]
+[ext_resource type="StyleBox" uid="uid://cjw6rgucjbhv3" path="res://assets/ui/styles/tooltips/tooltip.tres" id="19"]
+[ext_resource type="StyleBox" uid="uid://bu6mvpot66dh3" path="res://assets/ui/styles/dialogue/dialogue_body.tres" id="20"]
+[ext_resource type="StyleBox" uid="uid://cu0hpi485uh24" path="res://assets/ui/styles/dialogue/dialogue_name.tres" id="21"]
+[ext_resource type="StyleBox" uid="uid://bh6bfx4qa22e3" path="res://assets/ui/styles/dialogue/dialogue_portrait.tres" id="22"]
+[ext_resource type="FontFile" uid="uid://hwypiascqf6q" path="res://fonts/LXGWWenKai-Regular.ttf" id="23"]
+[ext_resource type="FontFile" uid="uid://co8m8bli7mav0" path="res://fonts/LXGWWenKai-Medium.ttf" id="24"]
+[ext_resource type="StyleBox" path="res://assets/ui/styles/buttons/dialogue_tool_hover.tres" id="25"]
+
+[resource]
+Button/colors/font_color = Color(0.30980393, 0.24705882, 0.34901962, 1)
+Button/colors/font_disabled_color = Color(0.6, 0.53, 0.63, 1)
+Button/colors/font_focus_color = Color(0.30980393, 0.24705882, 0.34901962, 1)
+Button/colors/font_hover_color = Color(0.30980393, 0.24705882, 0.34901962, 1)
+Button/colors/font_hover_pressed_color = Color(0.1882353, 0.13333334, 0.22352941, 1)
+Button/colors/font_pressed_color = Color(0.1882353, 0.13333334, 0.22352941, 1)
+Button/styles/disabled = ExtResource("1")
+Button/styles/focus = ExtResource("4")
+Button/styles/hover = ExtResource("2")
+Button/styles/hover_pressed = ExtResource("3")
+Button/styles/normal = ExtResource("1")
+Button/styles/pressed = ExtResource("3")
+ConfirmDialog/base_type = &"ConfirmationDialog"
+ConfirmDialog/constants/buttons_min_height = 36
+ConfirmDialog/constants/buttons_min_width = 76
+ConfirmDialog/styles/panel = ExtResource("18")
+ConfirmDialogButton/base_type = &"Button"
+ConfirmDialogButton/font_sizes/font_size = 18
+ConfirmDialogLabel/base_type = &"Label"
+ConfirmDialogLabel/colors/font_color = Color(0.30980393, 0.24705882, 0.34901962, 1)
+ConfirmDialogLabel/font_sizes/font_size = 18
+DialogueBody/base_type = &"PanelContainer"
+DialogueBody/colors/border_hover_color = Color(0.5333333, 0.4392157, 0.5882353, 1)
+DialogueBody/styles/panel = ExtResource("20")
+DialogueNamePlate/base_type = &"PanelContainer"
+DialogueNamePlate/styles/panel = ExtResource("21")
+DialogueNextIndicator/base_type = &"TextureRect"
+DialogueNextIndicator/colors/hover_modulate = Color(0.7, 0.65, 0.76, 1)
+DialogueNextIndicator/colors/normal_modulate = Color(1, 1, 1, 0.8)
+DialoguePortrait/base_type = &"PanelContainer"
+DialoguePortrait/styles/panel = ExtResource("22")
+DialogueSpeaker/base_type = &"Label"
+DialogueSpeaker/colors/font_color = Color(0.34902, 0.298039, 0.384314, 1)
+DialogueSpeaker/font_sizes/font_size = 20
+DialogueSpeaker/fonts/font = ExtResource("24")
+DialogueText/base_type = &"RichTextLabel"
+DialogueText/colors/default_color = Color(0.26666668, 0.21176471, 0.30588236, 1)
+DialogueText/constants/line_separation = 6
+DialogueText/font_sizes/normal_font_size = 26
+DialogueText/fonts/normal_font = ExtResource("23")
+DialogueToolButton/base_type = &"Button"
+DialogueToolButton/colors/font_color = Color(0.4745098, 0.3921569, 0.5294118, 1)
+DialogueToolButton/colors/font_hover_color = Color(0.44705883, 0.35686275, 0.5254902, 1)
+DialogueToolButton/colors/font_hover_pressed_color = Color(0.34901962, 0.2627451, 0.39607844, 1)
+DialogueToolButton/colors/font_pressed_color = Color(0.34901962, 0.2627451, 0.39607844, 1)
+DialogueToolButton/colors/icon_hover_color = Color(0.44705883, 0.35686275, 0.5254902, 1)
+DialogueToolButton/colors/icon_hover_pressed_color = Color(0.34901962, 0.2627451, 0.39607844, 1)
+DialogueToolButton/colors/icon_normal_color = Color(0.50196075, 0.42745098, 0.54901963, 1)
+DialogueToolButton/colors/icon_pressed_color = Color(0.34901962, 0.2627451, 0.39607844, 1)
+DialogueToolButton/constants/h_separation = 4
+DialogueToolButton/font_sizes/font_size = 18
+DialogueToolButton/fonts/font = ExtResource("23")
+DialogueToolButton/styles/focus = ExtResource("16")
+DialogueToolButton/styles/hover = ExtResource("25")
+DialogueToolButton/styles/hover_pressed = ExtResource("25")
+DialogueToolButton/styles/normal = ExtResource("14")
+DialogueToolButton/styles/pressed = ExtResource("14")
+HSlider/icons/grabber = ExtResource("11")
+HSlider/icons/grabber_disabled = ExtResource("13")
+HSlider/icons/grabber_highlight = ExtResource("12")
+HSlider/styles/grabber_area = ExtResource("7")
+HSlider/styles/grabber_area_highlight = ExtResource("8")
+HSlider/styles/slider = ExtResource("6")
+LineEdit/colors/font_color = Color(0.30980393, 0.24705882, 0.34901962, 1)
+LineEdit/styles/focus = ExtResource("10")
+LineEdit/styles/normal = ExtResource("9")
+MainMenuButton/base_type = &"Button"
+MainMenuButton/colors/font_hover_color = Color(0.31764707, 0.28235295, 0.35686275, 1)
+MainMenuButton/colors/font_hover_pressed_color = Color(0.29411766, 0.2509804, 0.32941177, 1)
+MainMenuButton/colors/font_pressed_color = Color(0.29411766, 0.2509804, 0.32941177, 1)
+MainMenuButton/font_sizes/font_size = 26
+PanelContainer/styles/panel = ExtResource("5")
+SaveActionButton/base_type = &"Button"
+SaveActionButton/colors/icon_disabled_color = Color(1, 1, 1, 0.7)
+SaveActionButton/colors/icon_hover_color = Color(0.93, 0.87, 0.96, 1)
+SaveActionButton/colors/icon_hover_pressed_color = Color(0.82, 0.73, 0.89, 1)
+SaveActionButton/colors/icon_pressed_color = Color(0.82, 0.73, 0.89, 1)
+SaveActionButton/font_sizes/font_size = 22
+SaveSlotButton/base_type = &"Button"
+SaveSlotButton/colors/font_color = Color(0.47058824, 0.41960785, 0.5019608, 1)
+SaveSlotButton/colors/font_hover_color = Color(0.3019608, 0.23529412, 0.3529412, 1)
+SaveSlotButton/font_sizes/font_size = 20
+SaveSlotNumberLabel/base_type = &"Label"
+SaveSlotNumberLabel/colors/font_color = Color(0.36078432, 0.30980393, 0.4, 1)
+SaveSlotNumberLabel/font_sizes/font_size = 18
+SaveSlotStatusLabel/base_type = &"Label"
+SaveSlotStatusLabel/colors/font_color = Color(0.30980393, 0.24705882, 0.34901962, 1)
+SaveSlotStatusLabel/font_sizes/font_size = 18
+SettingsMuteButton/base_type = &"Button"
+SettingsMuteButton/colors/icon_disabled_color = Color(1, 1, 1, 0.7)
+SettingsMuteButton/colors/icon_hover_color = Color(0.76862746, 0.6745098, 0.80784315, 1)
+SettingsMuteButton/colors/icon_hover_pressed_color = Color(0.76862746, 0.6745098, 0.80784315, 1)
+SettingsMuteButton/colors/icon_pressed_color = Color(0.76862746, 0.6745098, 0.80784315, 1)
+SettingsMuteButton/styles/disabled = ExtResource("14")
+SettingsMuteButton/styles/focus = ExtResource("16")
+SettingsMuteButton/styles/hover = ExtResource("15")
+SettingsMuteButton/styles/hover_pressed = ExtResource("17")
+SettingsMuteButton/styles/normal = ExtResource("14")
+SettingsMuteButton/styles/pressed = ExtResource("17")
+SettingsSoundLabel/base_type = &"Label"
+SettingsSoundLabel/colors/font_color = Color(0.30980393, 0.24705882, 0.34901962, 1)
+SettingsSoundLabel/font_sizes/font_size = 20
+SettingsVolumeInput/base_type = &"LineEdit"
+SettingsVolumeInput/colors/caret_color = Color(0.6509804, 0.54509807, 0.69411767, 1)
+SettingsVolumeInput/colors/font_selected_color = Color(0.36862746, 0.32156864, 0.40392157, 1)
+SettingsVolumeInput/colors/selection_color = Color(0.8627451, 0.7882353, 0.8980392, 1)
+SettingsVolumeInput/constants/minimum_character_width = 2
+SettingsVolumeInput/font_sizes/font_size = 16
+ToolTips/base_type = &"Label"
+ToolTips/colors/font_color = Color(0.4078431, 0.3411765, 0.4352941, 1)
+ToolTips/font_sizes/font_size = 14
+ToolTips/styles/normal = ExtResource("19")

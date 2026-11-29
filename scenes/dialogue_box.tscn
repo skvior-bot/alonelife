@@ -1,0 +1,145 @@
+[gd_scene format=3 uid="uid://bjgml3cc0ysgi"]
+
+[ext_resource type="Theme" uid="uid://cgv888ton1iam" path="res://assets/ui/styles/alonelife_theme.tres" id="1_theme"]
+[ext_resource type="Script" uid="uid://cygk5h443nqx2" path="res://scripts/dialogue_box.gd" id="2_p0wdv"]
+[ext_resource type="Texture2D" uid="uid://dbjlvgyqxvkqg" path="res://assets/avatars/GPT.png" id="4_avatar"]
+[ext_resource type="Texture2D" uid="uid://bjre1tift5i10" path="res://assets/ui/icons/dialogue_auto.svg" id="5_p0wdv"]
+[ext_resource type="Texture2D" uid="uid://cst18uchcxk53" path="res://assets/ui/icons/dialogue_skip.svg" id="6_c26ww"]
+[ext_resource type="Texture2D" uid="uid://bajtfnyk74bm3" path="res://assets/ui/icons/dialogue_next.svg" id="6_pehjr"]
+
+[node name="DialogueBox" type="HBoxContainer" unique_id=2098096401]
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -445.0
+offset_top = -208.0
+offset_right = 331.0
+offset_bottom = -20.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 0
+theme = ExtResource("1_theme")
+theme_override_constants/separation = 10
+script = ExtResource("2_p0wdv")
+
+[node name="PortraitFrame" type="PanelContainer" parent="." unique_id=1039034690]
+self_modulate = Color(0.9411765, 0.9411765, 0.9411765, 1)
+custom_minimum_size = Vector2(144, 144)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 8
+mouse_filter = 2
+theme = ExtResource("1_theme")
+theme_type_variation = &"DialoguePortrait"
+
+[node name="Avatar" type="TextureRect" parent="PortraitFrame" unique_id=1969015851]
+self_modulate = Color(0.9411765, 0.9411765, 0.9411765, 1)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("4_avatar")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="DialogueContent" type="VBoxContainer" parent="." unique_id=487981991]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 10
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="NamePlate" type="PanelContainer" parent="DialogueContent" unique_id=420406281]
+self_modulate = Color(0.9411765, 0.9411765, 0.9411765, 1)
+custom_minimum_size = Vector2(76, 44)
+layout_mode = 2
+size_flags_horizontal = 0
+mouse_filter = 2
+theme = ExtResource("1_theme")
+theme_type_variation = &"DialogueNamePlate"
+
+[node name="SpeakerName" type="Label" parent="DialogueContent/NamePlate" unique_id=1769066466]
+layout_mode = 2
+theme = ExtResource("1_theme")
+theme_type_variation = &"DialogueSpeaker"
+text = "GPT"
+horizontal_alignment = 1
+
+[node name="BodyFrame" type="PanelContainer" parent="DialogueContent" unique_id=112024627]
+custom_minimum_size = Vector2(0, 136)
+layout_mode = 2
+mouse_filter = 2
+theme = ExtResource("1_theme")
+theme_type_variation = &"DialogueBody"
+
+[node name="BodyContent" type="VBoxContainer" parent="DialogueContent/BodyFrame" unique_id=1428489948]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="DialogueText" type="RichTextLabel" parent="DialogueContent/BodyFrame/BodyContent" unique_id=646130191]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+theme = ExtResource("1_theme")
+theme_type_variation = &"DialogueText"
+text = "欢迎回家喵！
+这里是 AloneLife 的新版对话框。"
+fit_content = true
+scroll_active = false
+
+[node name="IndicatorSlot" type="Control" parent="DialogueContent/BodyFrame/BodyContent" unique_id=1572537161]
+custom_minimum_size = Vector2(0, 28)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="NextIndicator" type="TextureRect" parent="DialogueContent/BodyFrame/BodyContent/IndicatorSlot" unique_id=389134229]
+custom_minimum_size = Vector2(24, 24)
+layout_mode = 1
+anchors_preset = 6
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -22.0
+offset_top = -16.0
+offset_right = 6.0
+offset_bottom = 12.0
+grow_horizontal = 0
+grow_vertical = 2
+mouse_filter = 2
+theme = ExtResource("1_theme")
+theme_type_variation = &"DialogueNextIndicator"
+texture = ExtResource("6_pehjr")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Toolbar" type="HBoxContainer" parent="DialogueContent/BodyFrame/BodyContent/IndicatorSlot" unique_id=1793900200]
+custom_minimum_size = Vector2(150, 0)
+layout_mode = 0
+offset_right = 72.0
+offset_bottom = 28.0
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="AutoButton" type="Button" parent="DialogueContent/BodyFrame/BodyContent/IndicatorSlot/Toolbar" unique_id=1734165438]
+custom_minimum_size = Vector2(72, 28)
+layout_mode = 2
+focus_mode = 0
+theme = ExtResource("1_theme")
+theme_type_variation = &"DialogueToolButton"
+toggle_mode = true
+text = "自动"
+icon = ExtResource("5_p0wdv")
+alignment = 0
+
+[node name="SkipButton" type="Button" parent="DialogueContent/BodyFrame/BodyContent/IndicatorSlot/Toolbar" unique_id=898044664]
+custom_minimum_size = Vector2(72, 28)
+layout_mode = 2
+focus_mode = 0
+theme = ExtResource("1_theme")
+theme_type_variation = &"DialogueToolButton"
+toggle_mode = true
+text = "快进"
+icon = ExtResource("6_c26ww")
+alignment = 0

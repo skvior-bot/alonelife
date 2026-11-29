@@ -1,0 +1,125 @@
+[gd_scene format=3 uid="uid://dpgmtksnokt0a"]
+
+[ext_resource type="Script" uid="uid://bsquwmchore30" path="res://scripts/prologue.gd" id="1_5jffm"]
+[ext_resource type="FontFile" uid="uid://co8m8bli7mav0" path="res://fonts/LXGWWenKai-Medium.ttf" id="2_8byya"]
+[ext_resource type="PackedScene" uid="uid://bjgml3cc0ysgi" path="res://scenes/dialogue_box.tscn" id="3_8byya"]
+[ext_resource type="Script" uid="uid://btp4gtenbnnwf" path="res://scripts/dialogue_controller.gd" id="4_1wrf5"]
+
+[sub_resource type="FontVariation" id="FontVariation_ouh38"]
+base_font = ExtResource("2_8byya")
+spacing_glyph = 5
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_x1kem"]
+content_margin_left = 12.0
+content_margin_top = 6.0
+content_margin_right = 12.0
+content_margin_bottom = 6.0
+bg_color = Color(0.9647059, 0.94509804, 0.9647059, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.8509804, 0.8039216, 0.85490197, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_8byya"]
+content_margin_left = 12.0
+content_margin_top = 6.0
+content_margin_right = 8.0
+content_margin_bottom = 4.0
+bg_color = Color(0.87058824, 0.81960785, 0.8862745, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.8509804, 0.8039216, 0.85490197, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_1wrf5"]
+content_margin_left = 12.0
+content_margin_top = 6.0
+content_margin_right = 8.0
+content_margin_bottom = 4.0
+bg_color = Color(0.9254902, 0.8901961, 0.9372549, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.8509804, 0.8039216, 0.85490197, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[node name="Prologue" type="Control" unique_id=1207897838]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_5jffm")
+
+[node name="Background" type="ColorRect" parent="." unique_id=969094565]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.94509804, 0.92941177, 0.9490196, 1)
+
+[node name="Title" type="Label" parent="." unique_id=230453451]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -40.0
+offset_top = 70.0
+offset_right = 40.0
+offset_bottom = 125.0
+grow_horizontal = 2
+theme_override_colors/font_color = Color(0.34901962, 0.29803923, 0.38431373, 1)
+theme_override_fonts/font = SubResource("FontVariation_ouh38")
+theme_override_font_sizes/font_size = 40
+text = "序章"
+
+[node name="ReturnMain" type="Button" parent="." unique_id=605347118]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -150.0
+offset_top = 4.0
+offset_right = -6.0
+offset_bottom = 50.0
+grow_horizontal = 0
+theme_override_colors/font_color = Color(0.34901962, 0.29803923, 0.38431373, 1)
+theme_override_colors/font_pressed_color = Color(0.29411766, 0.2509804, 0.32941177, 1)
+theme_override_colors/font_hover_color = Color(0.31764707, 0.28235295, 0.35686275, 1)
+theme_override_fonts/font = ExtResource("2_8byya")
+theme_override_font_sizes/font_size = 24
+theme_override_styles/normal = SubResource("StyleBoxFlat_x1kem")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_8byya")
+theme_override_styles/hover = SubResource("StyleBoxFlat_1wrf5")
+text = "返回主菜单"
+icon_alignment = 1
+
+[node name="DialogueBox" parent="." unique_id=2098096401 instance=ExtResource("3_8byya")]
+layout_mode = 1
+characters_per_second = 12.0
+advance_on_background_click = true
+advance_on_keyboard = true
+
+[node name="DialogueController" type="Node" parent="." unique_id=855657198]
+script = ExtResource("4_1wrf5")
+
+[connection signal="pressed" from="ReturnMain" to="." method="_on_return_main_pressed"]

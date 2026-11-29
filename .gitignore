@@ -1,0 +1,35 @@
+# ---- Godot 缓存（可随时重建）----
+.godot/
+*.translation
+
+# ---- 作者原稿、手绘与参考图（本地保留，不进版本库）----
+# 该目录已有 .gdignore，Godot 不扫描；这里再挡一次 git。
+ref/
+
+# ---- 历史阶段快照与备份（本地保留）----
+留档/
+
+# ---- 本地工具：Godot 引擎下载包（74MB，需要时自行下载）----
+tools/Godot_Linux/
+
+# ---- Python ----
+__pycache__/
+*.pyc
+
+# ---- 编辑器 / 系统 ----
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+
+# ---- 构建产物 ----
+export/
+build/
+*.pck
+
+# ---- 敏感信息：绝不提交凭证 ----
+.env
+*.token
+*.key
+.godot-credentials

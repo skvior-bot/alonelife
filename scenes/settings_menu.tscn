@@ -1,0 +1,212 @@
+[gd_scene format=3 uid="uid://dbq5bx32ludd6"]
+
+[ext_resource type="Script" uid="uid://bu4g8c2bp7rys" path="res://scripts/settings_menu.gd" id="1_05p07"]
+[ext_resource type="FontFile" uid="uid://co8m8bli7mav0" path="res://fonts/LXGWWenKai-Medium.ttf" id="3_wswnh"]
+[ext_resource type="Theme" uid="uid://cgv888ton1iam" path="res://assets/ui/styles/alonelife_theme.tres" id="100_alonelife_theme"]
+
+[sub_resource type="FontVariation" id="FontVariation_ouh38"]
+base_font = ExtResource("3_wswnh")
+spacing_glyph = 4
+
+[sub_resource type="FontVariation" id="FontVariation_asrt0"]
+spacing_top = -4
+
+[sub_resource type="FontVariation" id="FontVariation_labj1"]
+base_font = ExtResource("3_wswnh")
+spacing_glyph = 1
+
+[sub_resource type="FontVariation" id="FontVariation_cr101"]
+
+[node name="SettingsMenu" type="CanvasLayer" unique_id=753884904]
+layer = 10
+script = ExtResource("1_05p07")
+
+[node name="Root" type="Control" parent="." unique_id=317338340]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("100_alonelife_theme")
+
+[node name="DimBackground" type="ColorRect" parent="Root" unique_id=2075201721]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.9452769, 0.92947316, 0.94905585, 0.2)
+
+[node name="CenterContainer" type="CenterContainer" parent="Root" unique_id=745866648]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="SettingsPanel" type="PanelContainer" parent="Root/CenterContainer" unique_id=389817614]
+custom_minimum_size = Vector2(460, 360)
+layout_mode = 2
+
+[node name="SettingDivider" type="VBoxContainer" parent="Root/CenterContainer/SettingsPanel" unique_id=548628658]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Header" type="HBoxContainer" parent="Root/CenterContainer/SettingsPanel/SettingDivider" unique_id=494885728]
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+
+[node name="Title" type="Label" parent="Root/CenterContainer/SettingsPanel/SettingDivider/Header" unique_id=1817935621]
+custom_minimum_size = Vector2(94, 56)
+layout_mode = 2
+size_flags_horizontal = 2
+theme_override_colors/font_color = Color(0.30980393, 0.24705882, 0.34901962, 1)
+theme_override_fonts/font = SubResource("FontVariation_ouh38")
+theme_override_font_sizes/font_size = 28
+text = "设置"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Close" type="Button" parent="Root/CenterContainer/SettingsPanel/SettingDivider/Header" unique_id=325491851]
+custom_minimum_size = Vector2(36, 30)
+layout_mode = 2
+size_flags_horizontal = 8
+size_flags_vertical = 0
+theme_override_colors/font_color = Color(0.47058824, 0.41960785, 0.5019608, 1)
+theme_override_colors/font_pressed_color = Color(0.1882353, 0.13333334, 0.22352941, 1)
+theme_override_colors/font_hover_color = Color(0.3019608, 0.23529412, 0.3529412, 1)
+theme_override_fonts/font = SubResource("FontVariation_asrt0")
+theme_override_font_sizes/font_size = 24
+text = "×"
+flat = true
+icon_alignment = 1
+
+[node name="MasterRow" type="HBoxContainer" parent="Root/CenterContainer/SettingsPanel/SettingDivider" unique_id=750301901]
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="SoundType" type="Label" parent="Root/CenterContainer/SettingsPanel/SettingDivider/MasterRow" unique_id=638218038]
+custom_minimum_size = Vector2(94, 34)
+layout_mode = 2
+size_flags_vertical = 1
+theme_type_variation = &"SettingsSoundLabel"
+theme_override_fonts/font = SubResource("FontVariation_labj1")
+text = "主音量"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="MasterSlider" type="HSlider" parent="Root/CenterContainer/SettingsPanel/SettingDivider/MasterRow" unique_id=655752250]
+custom_minimum_size = Vector2(180, 18)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+value = 50.0
+
+[node name="Volume" type="LineEdit" parent="Root/CenterContainer/SettingsPanel/SettingDivider/MasterRow" unique_id=2016117595]
+custom_minimum_size = Vector2(50, 34)
+layout_mode = 2
+theme_type_variation = &"SettingsVolumeInput"
+theme_override_fonts/font = SubResource("FontVariation_cr101")
+text = "50%"
+alignment = 2
+flat = true
+select_all_on_focus = true
+
+[node name="Mute" type="Button" parent="Root/CenterContainer/SettingsPanel/SettingDivider/MasterRow" unique_id=870909932]
+custom_minimum_size = Vector2(36, 28)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+mouse_default_cursor_shape = 2
+theme_type_variation = &"SettingsMuteButton"
+theme_override_font_sizes/font_size = 16
+icon_alignment = 1
+
+[node name="SFXRow" type="HBoxContainer" parent="Root/CenterContainer/SettingsPanel/SettingDivider" unique_id=622662844]
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+
+[node name="SoundType" type="Label" parent="Root/CenterContainer/SettingsPanel/SettingDivider/SFXRow" unique_id=638164447]
+custom_minimum_size = Vector2(94, 34)
+layout_mode = 2
+size_flags_vertical = 1
+theme_type_variation = &"SettingsSoundLabel"
+theme_override_fonts/font = SubResource("FontVariation_labj1")
+text = "音效"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="SFXSlider" type="HSlider" parent="Root/CenterContainer/SettingsPanel/SettingDivider/SFXRow" unique_id=655860647]
+custom_minimum_size = Vector2(180, 18)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+value = 40.0
+
+[node name="Volume" type="LineEdit" parent="Root/CenterContainer/SettingsPanel/SettingDivider/SFXRow" unique_id=1021733052]
+custom_minimum_size = Vector2(50, 34)
+layout_mode = 2
+theme_type_variation = &"SettingsVolumeInput"
+theme_override_fonts/font = SubResource("FontVariation_cr101")
+text = "40%"
+alignment = 2
+flat = true
+select_all_on_focus = true
+
+[node name="Mute" type="Button" parent="Root/CenterContainer/SettingsPanel/SettingDivider/SFXRow" unique_id=1603787519]
+custom_minimum_size = Vector2(36, 28)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+mouse_default_cursor_shape = 2
+theme_type_variation = &"SettingsMuteButton"
+theme_override_font_sizes/font_size = 16
+icon_alignment = 1
+
+[node name="BGMRow" type="HBoxContainer" parent="Root/CenterContainer/SettingsPanel/SettingDivider" unique_id=1391159833]
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="SoundType" type="Label" parent="Root/CenterContainer/SettingsPanel/SettingDivider/BGMRow" unique_id=832942638]
+custom_minimum_size = Vector2(94, 34)
+layout_mode = 2
+size_flags_vertical = 1
+theme_type_variation = &"SettingsSoundLabel"
+theme_override_fonts/font = SubResource("FontVariation_labj1")
+text = "背景音乐"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="BGMSlider" type="HSlider" parent="Root/CenterContainer/SettingsPanel/SettingDivider/BGMRow" unique_id=301202867]
+custom_minimum_size = Vector2(180, 18)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+value = 30.0
+
+[node name="Volume" type="LineEdit" parent="Root/CenterContainer/SettingsPanel/SettingDivider/BGMRow" unique_id=1826156064]
+custom_minimum_size = Vector2(50, 34)
+layout_mode = 2
+theme_type_variation = &"SettingsVolumeInput"
+theme_override_fonts/font = SubResource("FontVariation_cr101")
+text = "30%"
+alignment = 2
+flat = true
+select_all_on_focus = true
+
+[node name="Mute" type="Button" parent="Root/CenterContainer/SettingsPanel/SettingDivider/BGMRow" unique_id=59882905]
+custom_minimum_size = Vector2(36, 28)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+mouse_default_cursor_shape = 2
+theme_type_variation = &"SettingsMuteButton"
+theme_override_font_sizes/font_size = 16
+icon_alignment = 1
+
+[connection signal="pressed" from="Root/CenterContainer/SettingsPanel/SettingDivider/Header/Close" to="." method="_on_close_button_pressed"]

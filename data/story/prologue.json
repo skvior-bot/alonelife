@@ -1,0 +1,23 @@
+{
+	"version": 1,
+	"story_id": "prologue",
+	"lines": [
+		{
+			"id": "001",
+			"speaker": "GPT",
+			"text": "欢迎回家喵！",
+			"portrait": "res://assets/avatars/GPT.png"
+		},
+		{
+			"id": "002",
+			"speaker": "",
+			"text": "窗外渐渐安静下来。"
+		},
+		{
+			"id": "003",
+			"speaker": "GPT",
+			"text": "今天也一起摸鱼吧！",
+			"portrait": "res://assets/avatars/GPT.png"
+		}
+	]
+}
