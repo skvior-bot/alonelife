@@ -16,6 +16,9 @@ const SKIP_DISABLED_ICON := preload("res://assets/ui/icons/dialogue_skip_disable
 @onready var auto_button: Button = $DialogueContent/BodyFrame/BodyContent/IndicatorSlot/Toolbar/AutoButton
 @onready var skip_button: Button = $DialogueContent/BodyFrame/BodyContent/IndicatorSlot/Toolbar/SkipButton
 
+@onready var backlog_button: Button = $DialogueContent/BodyFrame/BodyContent/IndicatorSlot/Toolbar/BacklogButton
+@onready var hide_button: Button = $DialogueContent/BodyFrame/BodyContent/IndicatorSlot/Toolbar/HideButton
+
 @onready var original_offset_left: float = offset_left
 @onready var original_offset_right: float = offset_right
 
@@ -27,7 +30,12 @@ signal advance_requested
 signal typing_finished
 signal auto_play_toggled(enabled: bool)
 signal skip_toggled(enabled: bool)
+signal backlog_requested
+signal hide_requested
 
+var playback_suspended: bool = false
+var manually_hidden: bool = false
+var _consume_restore_release: bool = false
 var typing_tween: Tween
 var typing_speed_multiplier: float = 1.0
 var skip_available: bool = false
@@ -68,6 +76,10 @@ func _ready() -> void:
 	
 	_bind_tool_hint(auto_button, _get_auto_hint_text)
 	_bind_tool_hint(skip_button, _get_skip_hint_text)
+	backlog_button.pressed.connect(_request_backlog)
+	_bind_tool_hint(backlog_button, _get_backlog_hint_text)
+	hide_button.pressed.connect(_request_hide)
+	_bind_tool_hint(hide_button, _get_hide_hint_text)
 
 	# 单次按键提示，避免持续占据阅读区域
 	skip_hint_timer = Timer.new()
@@ -88,7 +100,12 @@ func _on_visibility_changed() -> void:
 		next_indicator.modulate.a = 1.0
 
 # 显示一条对话
-func show_line(speaker: String, content: String, portrait: Texture2D = null) -> void:
+func show_line(speaker: String, content: String, portrait: Texture2D = null, read: bool = false) -> void:
+	# 每句开始时固定已读颜色，不修改共享 Theme
+	if read:
+		dialogue_text.add_theme_color_override("default_color", dialogue_text.get_theme_color("read_color"))
+	else:
+		dialogue_text.remove_theme_color_override("default_color")
 	speaker_name.text = speaker
 	dialogue_text.text = content
 	avatar.texture = portrait
@@ -131,6 +148,8 @@ func _start_typing() -> void:
 	typing_tween.set_speed_scale(typing_speed_multiplier)
 	typing_tween.tween_property(dialogue_text, "visible_characters", total, float(total) / characters_per_second)
 	typing_tween.finished.connect(_finish_typing)
+	if playback_suspended:
+		typing_tween.pause()
 
 func _finish_typing() -> void:
 	if typing_tween != null:
@@ -147,7 +166,7 @@ func _finish_typing() -> void:
 
 # 补全文字或请求下一句
 func request_advance() -> void:
-	if not is_visible_in_tree() or not line_active:
+	if playback_suspended or UIManager.has_blocking_ui() or not is_visible_in_tree() or not line_active:
 		return
 		
 	if is_typing:
@@ -166,7 +185,20 @@ func _gui_input(event: InputEvent) -> void:
 
 # 场景空白处与键盘推进
 func _unhandled_input(event: InputEvent) -> void:
-	if not is_visible_in_tree() or not line_active:
+	# GUI controls get first refusal; only an unconsumed background click restores dialogue.
+	if manually_hidden and line_active:
+		if (
+			event is InputEventMouseButton
+			and event.button_index == MOUSE_BUTTON_LEFT
+			and event.pressed
+			and not UIManager.has_blocking_ui()
+		):
+			_consume_restore_release = true
+			get_viewport().set_input_as_handled()
+			_request_hide()
+		return
+
+	if playback_suspended or UIManager.has_blocking_ui() or not is_visible_in_tree() or not line_active:
 		return
 		
 	if event is InputEventKey:
@@ -183,7 +215,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		if get_viewport().gui_get_focus_owner() != null:
 			return
 		
-		if event.is_action_pressed("ui_accept") and not event.is_echo():
+		if event.is_action_pressed("ui_accept", false, true):
 			get_viewport().set_input_as_handled()
 			request_advance()
 			
@@ -258,7 +290,7 @@ func set_auto_play_enabled(enabled: bool) -> void:
 
 # 当前是否允许自动推进
 func can_auto_advance() -> bool:
-	return is_visible_in_tree() and line_active and not is_typing
+	return not playback_suspended and is_visible_in_tree() and line_active and not is_typing
 
 # 获取自动播放按钮的动态提示
 func _get_auto_hint_text() -> String:
@@ -363,6 +395,29 @@ func _reset_skip_shortcut() -> void:
 
 # 单独按下并松开 Ctrl 才切换；组合键和长按不切换
 func _input(event: InputEvent) -> void:
+	# 恢复对白的单次点击不得传给下层按钮或推进下一句。
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		if event.pressed:
+			_consume_restore_release = false
+		elif _consume_restore_release:
+			_consume_restore_release = false
+			get_viewport().set_input_as_handled()
+			return
+			
+	if _can_open_backlog() and _can_use_backlog_shortcut() and _is_backlog_open_event(event):
+		_reset_skip_shortcut()
+		get_viewport().set_input_as_handled()
+		_request_backlog()
+		return
+		
+	if _can_use_hide_shortcut():
+		if _is_hide_event(event):
+			_reset_skip_shortcut()
+			get_viewport().set_input_as_handled()
+			if not event.is_echo():
+				_request_hide()
+			return
+			
 	if not _can_use_skip_shortcut():
 		_reset_skip_shortcut()
 		return
@@ -397,7 +452,75 @@ func _input(event: InputEvent) -> void:
 # 防止切出窗口后遗留 Ctrl 按键状态
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
+		_consume_restore_release = false
 		_reset_skip_shortcut()
+		
 		if is_instance_valid(skip_hint_timer):
 			skip_hint_timer.stop()
 			UIManager.hide_hint(skip_button, false)
+
+# 只暂停当前打字 Tween，不重置文字进度。
+func set_playback_suspended(suspended: bool) -> void:
+	if playback_suspended == suspended:
+		return
+		
+	playback_suspended = suspended
+	if typing_tween != null and typing_tween.is_valid():
+		if suspended:
+			typing_tween.pause()
+		else:
+			typing_tween.play()
+
+func _get_backlog_hint_text() -> String:
+	return "回顾之前对话"
+
+func _can_open_backlog() -> bool:
+	return _can_use_hide_shortcut()
+
+# 手动隐藏仍保留有效对白，模态回顾则由 UIManager 接管输入。
+func _can_use_hide_shortcut() -> bool:
+	return (
+		line_active and (manually_hidden or (is_visible_in_tree() and not playback_suspended))
+		and not UIManager.has_blocking_ui() and _can_use_backlog_shortcut()
+	)
+
+func _can_use_backlog_shortcut() -> bool:
+	var focused: Control = get_viewport().gui_get_focus_owner()
+	return not (focused is LineEdit or focused is TextEdit)
+
+func _is_backlog_open_event(event: InputEvent) -> bool:
+	if event is InputEventKey:
+		return event.pressed and not event.is_echo() and (
+			event.keycode == KEY_TAB or event.physical_keycode == KEY_TAB
+		) and not (event.shift_pressed or event.ctrl_pressed or event.alt_pressed or event.meta_pressed)
+	return event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_WHEEL_UP
+
+func _request_backlog() -> void:
+	if _can_open_backlog():
+		backlog_requested.emit()
+
+func _is_hide_event(event: InputEvent) -> bool:
+	if event is InputEventKey:
+		return event.pressed and (
+			event.keycode == KEY_X or event.physical_keycode == KEY_X
+		) and not (event.shift_pressed or event.ctrl_pressed or event.alt_pressed or event.meta_pressed)
+	return event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT
+
+func _get_hide_hint_text() -> String:
+	return "隐藏对话框"
+
+func _request_hide() -> void:
+	if _can_use_hide_shortcut():
+		hide_requested.emit()
+
+# 结束对白时清理表现状态；隐藏不调用此函数。
+func end_dialogue() -> void:
+	if typing_tween != null and typing_tween.is_valid():
+		typing_tween.kill()
+	typing_tween = null
+	line_active = false
+	is_typing = false
+	manually_hidden = false
+	playback_suspended = false
+	next_indicator.modulate.a = 0.0
+	hide()

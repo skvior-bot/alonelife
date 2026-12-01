@@ -220,6 +220,10 @@ func open_panel(panel: CanvasLayer) -> void:
 		
 	_panels.append(panel)
 	
+	var on_exit := _forget_panel.bind(panel)
+	if not panel.tree_exiting.is_connected(on_exit):
+		panel.tree_exiting.connect(on_exit, CONNECT_ONE_SHOT)
+	
 	# 后打开的面板显示在更上层
 	panel.layer = 10 + _panels.size()
 	_keyboard_hint_anchor = null
@@ -340,6 +344,12 @@ func _input(event: InputEvent) -> void:
 	if _panels.is_empty():
 		return
 		
+	# 特殊模态面板可优先消费自己的输入，其他菜单沿用原导航。
+	var top: CanvasLayer = _panels[-1]
+	if top.has_method("handle_modal_input") and top.call("handle_modal_input", event):
+		get_viewport().set_input_as_handled()
+		return
+		
 	# 真实鼠标移动和左键松开后，刷新当前悬停提示
 	if event is InputEventMouseMotion and event.relative != Vector2.ZERO:
 		_refresh_hover_hint.call_deferred()
@@ -384,6 +394,11 @@ func _input(event: InputEvent) -> void:
 		# 没有焦点，才关闭最上层菜单
 		close_top()
 		get_viewport().set_input_as_handled()
+
+# 面板离开场景树时清理管理记录
+func _forget_panel(panel: CanvasLayer) -> void:
+	_focus_before_panel.erase(panel)
+	_panels.erase(panel)
 
 # 清理已经关闭或被删除的界面
 func _cleanup() -> void:

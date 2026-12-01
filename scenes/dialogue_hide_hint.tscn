@@ -1,0 +1,40 @@
+[gd_scene format=3 uid="uid://dxx1th13c1pwb"]
+
+[ext_resource type="Script" uid="uid://cuk54cp6u7420" path="res://scripts/dialogue_hide_hint.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://bhigjs6gbt8by" path="res://assets/ui/icons/dialogue_restore.svg" id="2_arrow"]
+
+[node name="DialogueHideHint" type="CanvasLayer" unique_id=1875580506]
+layer = 5
+script = ExtResource("1_script")
+
+[node name="Arrow" type="TextureRect" parent="." unique_id=2045288129]
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -14.0
+offset_top = -42.0
+offset_right = 14.0
+offset_bottom = -14.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+texture = ExtResource("2_arrow")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="HoverArea" type="Control" parent="." unique_id=32445738]
+layout_mode = 3
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -24.0
+offset_top = -52.0
+offset_right = 24.0
+offset_bottom = -4.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 1

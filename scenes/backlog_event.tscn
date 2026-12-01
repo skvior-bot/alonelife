@@ -1,0 +1,58 @@
+[gd_scene format=3 uid="uid://displkcaxs5ff"]
+
+[ext_resource type="Theme" uid="uid://cgv888ton1iam" path="res://assets/ui/styles/alonelife_theme.tres" id="1_13126"]
+[ext_resource type="Texture2D" uid="uid://bp7uvgl52gh2m" path="res://assets/ui/icons/backlog_event.svg" id="2_ct7ss"]
+
+[node name="BacklogEvent" type="HBoxContainer" unique_id=544342406]
+custom_minimum_size = Vector2(0, 32)
+offset_right = 40.0
+offset_bottom = 40.0
+mouse_filter = 2
+theme = ExtResource("1_13126")
+theme_override_constants/separation = 4
+
+[node name="EventIndent" type="Control" parent="." unique_id=1285763407]
+custom_minimum_size = Vector2(32, 0)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="TimeColumn" type="MarginContainer" parent="." unique_id=857299920]
+custom_minimum_size = Vector2(64, 0)
+layout_mode = 2
+
+[node name="Timestamp" type="Label" parent="TimeColumn" unique_id=1654726455]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_type_variation = &"BacklogMeta"
+text = "08:30"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="EventContent" type="MarginContainer" parent="." unique_id=453854985]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/margin_left = 6
+theme_override_constants/margin_right = 6
+
+[node name="EventRow" type="HBoxContainer" parent="EventContent" unique_id=1113313867]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="EventIcon" type="TextureRect" parent="EventContent/EventRow" unique_id=1499524723]
+self_modulate = Color(0.6156863, 0.5372549, 0.6862745, 1)
+custom_minimum_size = Vector2(24, 24)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+texture = ExtResource("2_ct7ss")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="EventText" type="Label" parent="EventContent/EventRow" unique_id=1744981572]
+custom_minimum_size = Vector2(30, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 1
+theme_type_variation = &"BacklogEventText"
+text = "起床"
+vertical_alignment = 1

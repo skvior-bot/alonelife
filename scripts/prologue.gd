@@ -4,7 +4,7 @@ extends Control
 
 
 func _ready() -> void:
-	dialogue_controller.play_from_json("res://data/story/prologue.json")
+	dialogue_controller.play_from_json("res://data/story/prologue.json", "独居生活 · 序章")
 
 # 返回主菜单
 func _on_return_main_pressed() -> void:

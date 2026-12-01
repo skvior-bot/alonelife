@@ -1,0 +1,67 @@
+[gd_scene format=3 uid="uid://bmvip2xd6ygii"]
+
+[ext_resource type="Theme" uid="uid://cgv888ton1iam" path="res://assets/ui/styles/alonelife_theme.tres" id="1"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_0ttlw"]
+bg_color = Color(0.6, 0.6, 0.6, 0)
+
+[node name="BacklogEntry" type="PanelContainer" unique_id=552599028]
+offset_right = 568.0
+offset_bottom = 82.0
+size_flags_vertical = 4
+mouse_filter = 1
+theme = ExtResource("1")
+theme_type_variation = &"BacklogEntryCard"
+theme_override_styles/panel = SubResource("StyleBoxFlat_0ttlw")
+
+[node name="HBoxContainer" type="HBoxContainer" parent="." unique_id=2080025703]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="EntryIndent" type="Control" parent="HBoxContainer" unique_id=65880535]
+custom_minimum_size = Vector2(32, 0)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Row" type="HBoxContainer" parent="HBoxContainer" unique_id=231096948]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="TimeColumn" type="MarginContainer" parent="HBoxContainer/Row" unique_id=762733979]
+custom_minimum_size = Vector2(64, 0)
+layout_mode = 2
+size_flags_horizontal = 0
+size_flags_vertical = 0
+theme_override_constants/margin_top = 12
+
+[node name="Timestamp" type="Label" parent="HBoxContainer/Row/TimeColumn" unique_id=190203556]
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 6
+theme_type_variation = &"BacklogMeta"
+text = "09:00"
+horizontal_alignment = 2
+
+[node name="DialogueCard" type="PanelContainer" parent="HBoxContainer/Row" unique_id=210061775]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"BacklogEntryCard"
+
+[node name="Column" type="VBoxContainer" parent="HBoxContainer/Row/DialogueCard" unique_id=743987925]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Speaker" type="Label" parent="HBoxContainer/Row/DialogueCard/Column" unique_id=1624530308]
+layout_mode = 2
+theme_type_variation = &"BacklogSpeaker"
+text = "GPT"
+
+[node name="Body" type="Label" parent="HBoxContainer/Row/DialogueCard/Column" unique_id=182581818]
+custom_minimum_size = Vector2(438, 0)
+layout_mode = 2
+theme_type_variation = &"BacklogBody"
+text = "欢迎回家喵！今天也一起制作游戏吧。"
+autowrap_mode = 3

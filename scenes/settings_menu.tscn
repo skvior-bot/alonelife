@@ -76,6 +76,7 @@ layout_mode = 2
 size_flags_horizontal = 8
 size_flags_vertical = 0
 theme_override_colors/font_color = Color(0.47058824, 0.41960785, 0.5019608, 1)
+theme_override_colors/font_focus_color = Color(0.30980393, 0.24705882, 0.34901962, 1)
 theme_override_colors/font_pressed_color = Color(0.1882353, 0.13333334, 0.22352941, 1)
 theme_override_colors/font_hover_color = Color(0.3019608, 0.23529412, 0.3529412, 1)
 theme_override_fonts/font = SubResource("FontVariation_asrt0")

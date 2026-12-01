@@ -4,7 +4,7 @@
 [ext_resource type="StyleBox" uid="uid://1jkdjrmobq17" path="res://assets/ui/styles/buttons/button_hover.tres" id="2"]
 [ext_resource type="StyleBox" path="res://assets/ui/styles/buttons/button_pressed.tres" id="3"]
 [ext_resource type="StyleBox" uid="uid://d4frbsq0fmgsc" path="res://assets/ui/styles/buttons/button_focus.tres" id="4"]
-[ext_resource type="StyleBox" path="res://assets/ui/styles/panels/menu_panel.tres" id="5"]
+[ext_resource type="StyleBox" uid="uid://bvenlvr4u4wr0" path="res://assets/ui/styles/panels/menu_panel.tres" id="5"]
 [ext_resource type="StyleBox" path="res://assets/ui/styles/sliders/track.tres" id="6"]
 [ext_resource type="StyleBox" path="res://assets/ui/styles/sliders/grabber_area.tres" id="7"]
 [ext_resource type="StyleBox" path="res://assets/ui/styles/sliders/grabber_area_highlight.tres" id="8"]
@@ -25,8 +25,66 @@
 [ext_resource type="FontFile" uid="uid://hwypiascqf6q" path="res://fonts/LXGWWenKai-Regular.ttf" id="23"]
 [ext_resource type="FontFile" uid="uid://co8m8bli7mav0" path="res://fonts/LXGWWenKai-Medium.ttf" id="24"]
 [ext_resource type="StyleBox" path="res://assets/ui/styles/buttons/dialogue_tool_hover.tres" id="25"]
+[ext_resource type="StyleBox" uid="uid://cwvv1rslm8d27" path="res://assets/ui/styles/backlog/backlog_scroll_track.tres" id="26"]
+[ext_resource type="StyleBox" uid="uid://c7lfjxrlj1gsu" path="res://assets/ui/styles/backlog/backlog_scroll_thumb.tres" id="27"]
+[ext_resource type="StyleBox" path="res://assets/ui/styles/backlog/backlog_scroll_hover.tres" id="28"]
+[ext_resource type="StyleBox" path="res://assets/ui/styles/backlog/backlog_close_hover.tres" id="29"]
+[ext_resource type="StyleBox" path="res://assets/ui/styles/backlog/backlog_rule.tres" id="30"]
+[ext_resource type="StyleBox" uid="uid://dcg1u6qe0r3ce" path="res://assets/ui/styles/backlog/backlog_entry.tres" id="31"]
 
 [resource]
+BacklogBody/base_type = &"Label"
+BacklogBody/colors/font_color = Color(0.26666668, 0.21176471, 0.30588236, 1)
+BacklogBody/constants/line_spacing = 6
+BacklogBody/font_sizes/font_size = 22
+BacklogBody/fonts/font = ExtResource("23")
+BacklogCloseButton/base_type = &"Button"
+BacklogCloseButton/colors/icon_hover_color = Color(1, 1, 1, 1)
+BacklogCloseButton/colors/icon_normal_color = Color(0.87, 0.81, 0.92, 1)
+BacklogCloseButton/colors/icon_pressed_color = Color(0.95, 0.91, 0.98, 1)
+BacklogCloseButton/styles/focus = ExtResource("16")
+BacklogCloseButton/styles/hover = ExtResource("29")
+BacklogCloseButton/styles/normal = ExtResource("14")
+BacklogCloseButton/styles/pressed = ExtResource("29")
+BacklogEntryCard/base_type = &"PanelContainer"
+BacklogEntryCard/styles/panel = ExtResource("31")
+BacklogEventText/base_type = &"Label"
+BacklogEventText/colors/font_color = Color(0.39607844, 0.32941177, 0.43529412, 1)
+BacklogEventText/font_sizes/font_size = 22
+BacklogEventText/fonts/font = ExtResource("23")
+BacklogGroupTitle/base_type = &"Label"
+BacklogGroupTitle/colors/font_color = Color(0.39607844, 0.32941177, 0.43529412, 1)
+BacklogGroupTitle/font_sizes/font_size = 24
+BacklogGroupTitle/fonts/font = ExtResource("24")
+BacklogLocation/base_type = &"Label"
+BacklogLocation/colors/font_color = Color(0.34901962, 0.29803923, 0.38431373, 1)
+BacklogLocation/font_sizes/font_size = 22
+BacklogLocation/fonts/font = ExtResource("23")
+BacklogMeta/base_type = &"Label"
+BacklogMeta/colors/font_color = Color(0.411765, 0.356863, 0.45098, 1)
+BacklogMeta/font_sizes/font_size = 20
+BacklogMeta/fonts/font = ExtResource("23")
+BacklogRule/base_type = &"HSeparator"
+BacklogRule/constants/separation = 6
+BacklogRule/styles/separator = ExtResource("30")
+BacklogScrollBar/base_type = &"VScrollBar"
+BacklogScrollBar/styles/grabber = ExtResource("27")
+BacklogScrollBar/styles/grabber_highlight = ExtResource("28")
+BacklogScrollBar/styles/grabber_pressed = ExtResource("28")
+BacklogScrollBar/styles/scroll = ExtResource("26")
+BacklogScrollBar/styles/scroll_focus = ExtResource("26")
+BacklogSpeaker/base_type = &"Label"
+BacklogSpeaker/colors/font_color = Color(0.4392157, 0.35686275, 0.5098039, 1)
+BacklogSpeaker/font_sizes/font_size = 22
+BacklogSpeaker/fonts/font = ExtResource("23")
+BacklogTitle/base_type = &"Label"
+BacklogTitle/colors/font_color = Color(0.30980393, 0.24705882, 0.34901962, 1)
+BacklogTitle/font_sizes/font_size = 30
+BacklogTitle/fonts/font = ExtResource("24")
+BacklogWeek/base_type = &"Label"
+BacklogWeek/colors/font_color = Color(0.4117647, 0.35686275, 0.4509804, 1)
+BacklogWeek/font_sizes/font_size = 22
+BacklogWeek/fonts/font = ExtResource("24")
 Button/colors/font_color = Color(0.30980393, 0.24705882, 0.34901962, 1)
 Button/colors/font_disabled_color = Color(0.6, 0.53, 0.63, 1)
 Button/colors/font_focus_color = Color(0.30980393, 0.24705882, 0.34901962, 1)
@@ -64,6 +122,7 @@ DialogueSpeaker/font_sizes/font_size = 20
 DialogueSpeaker/fonts/font = ExtResource("24")
 DialogueText/base_type = &"RichTextLabel"
 DialogueText/colors/default_color = Color(0.26666668, 0.21176471, 0.30588236, 1)
+DialogueText/colors/read_color = Color(0.28235295, 0.3372549, 0.4509804, 1)
 DialogueText/constants/line_separation = 6
 DialogueText/font_sizes/normal_font_size = 26
 DialogueText/fonts/normal_font = ExtResource("23")

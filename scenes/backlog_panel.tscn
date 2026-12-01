@@ -1,0 +1,144 @@
+[gd_scene format=3 uid="uid://dtvm8kac7obcn"]
+
+[ext_resource type="Script" uid="uid://d0k016l1wfvvn" path="res://scripts/backlog_panel.gd" id="1_jta80"]
+[ext_resource type="Theme" uid="uid://cgv888ton1iam" path="res://assets/ui/styles/alonelife_theme.tres" id="2"]
+[ext_resource type="FontFile" uid="uid://co8m8bli7mav0" path="res://fonts/LXGWWenKai-Medium.ttf" id="2_fkrcm"]
+[ext_resource type="PackedScene" uid="uid://brrrqj7vfnn1o" path="res://scenes/backlog_group.tscn" id="5_group"]
+[ext_resource type="PackedScene" uid="uid://bmvip2xd6ygii" path="res://scenes/backlog_entry.tscn" id="6_entry"]
+[ext_resource type="PackedScene" uid="uid://displkcaxs5ff" path="res://scenes/backlog_event.tscn" id="6_jta80"]
+[ext_resource type="PackedScene" uid="uid://ebin5kkrbq6n" path="res://scenes/backlog_location.tscn" id="7_8oh3n"]
+
+[sub_resource type="FontVariation" id="FontVariation_fkrcm"]
+base_font = ExtResource("2_fkrcm")
+spacing_glyph = 3
+
+[sub_resource type="FontVariation" id="FontVariation_0ttlw"]
+
+[node name="BacklogPanel" type="CanvasLayer" unique_id=1807905427]
+layer = 11
+script = ExtResource("1_jta80")
+
+[node name="DimBackground" type="ColorRect" parent="." unique_id=1908688200]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.9452769, 0.92947316, 0.94905585, 0.6)
+
+[node name="Root" type="Control" parent="." unique_id=890134291]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_force_pass_scroll_events = false
+theme = ExtResource("2")
+
+[node name="PanelContainer" type="PanelContainer" parent="Root" unique_id=512486995]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -320.0
+offset_top = -286.0
+offset_right = 320.0
+offset_bottom = 286.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Padding" type="MarginContainer" parent="Root/PanelContainer" unique_id=396793889]
+layout_mode = 2
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 16
+
+[node name="Content" type="VBoxContainer" parent="Root/PanelContainer/Padding" unique_id=535805644]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="Header" type="HBoxContainer" parent="Root/PanelContainer/Padding/Content" unique_id=17547311]
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Title" type="Label" parent="Root/PanelContainer/Padding/Content/Header" unique_id=838016466]
+custom_minimum_size = Vector2(98, 48)
+layout_mode = 2
+size_flags_horizontal = 2
+size_flags_vertical = 1
+theme_override_colors/font_color = Color(0.30980393, 0.24705882, 0.34901962, 1)
+theme_override_fonts/font = SubResource("FontVariation_fkrcm")
+theme_override_font_sizes/font_size = 30
+text = "回顾"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ClosePadding" type="Control" parent="Root/PanelContainer/Padding/Content/Header" unique_id=732739225]
+layout_mode = 2
+size_flags_horizontal = 8
+size_flags_vertical = 4
+
+[node name="CloseButton" type="Button" parent="Root/PanelContainer/Padding/Content/Header/ClosePadding" unique_id=820440600]
+custom_minimum_size = Vector2(36, 30)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -24.0
+offset_top = -36.0
+offset_right = 18.0
+offset_bottom = 15.0
+grow_horizontal = 2
+grow_vertical = 2
+size_flags_horizontal = 8
+size_flags_vertical = 0
+theme_override_colors/font_color = Color(0.47058824, 0.41960785, 0.5019608, 1)
+theme_override_colors/font_focus_color = Color(0.30980393, 0.24705882, 0.34901962, 1)
+theme_override_colors/font_pressed_color = Color(0.1882353, 0.13333334, 0.22352941, 1)
+theme_override_colors/font_hover_color = Color(0.3019608, 0.23529412, 0.3529412, 1)
+theme_override_fonts/font = SubResource("FontVariation_0ttlw")
+theme_override_font_sizes/font_size = 28
+text = "×"
+flat = true
+icon_alignment = 1
+
+[node name="Rule" type="HSeparator" parent="Root/PanelContainer/Padding/Content" unique_id=572951877]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"BacklogRule"
+
+[node name="ScrollMargin" type="MarginContainer" parent="Root/PanelContainer/Padding/Content" unique_id=901453791]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+theme_override_constants/margin_right = -8
+
+[node name="Scroll" type="ScrollContainer" parent="Root/PanelContainer/Padding/Content/ScrollMargin" unique_id=1072286334]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_force_pass_scroll_events = false
+horizontal_scroll_mode = 0
+
+[node name="Entries" type="VBoxContainer" parent="Root/PanelContainer/Padding/Content/ScrollMargin/Scroll" unique_id=269250551]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="BacklogGroup" parent="Root/PanelContainer/Padding/Content/ScrollMargin/Scroll/Entries" unique_id=1867358018 instance=ExtResource("5_group")]
+layout_mode = 2
+
+[node name="BacklogLocation" parent="Root/PanelContainer/Padding/Content/ScrollMargin/Scroll/Entries" unique_id=1821013742 instance=ExtResource("7_8oh3n")]
+layout_mode = 2
+
+[node name="BacklogEvent" parent="Root/PanelContainer/Padding/Content/ScrollMargin/Scroll/Entries" unique_id=544342406 instance=ExtResource("6_jta80")]
+layout_mode = 2
+
+[node name="BacklogEntry" parent="Root/PanelContainer/Padding/Content/ScrollMargin/Scroll/Entries" unique_id=1873353457 instance=ExtResource("6_entry")]
+layout_mode = 2

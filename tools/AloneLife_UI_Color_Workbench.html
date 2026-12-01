@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AloneLife · UI 调色工作台</title>
+<style>
+:root{color-scheme:light;--paper:#faf4f1;--ink:#44364e;--muted:#695b73;--accent:#aa93b7;--line:#ded5df;--card:#f2eceb}
+*{box-sizing:border-box}body{margin:0;background:#eee9ef;color:var(--ink);font:15px/1.6 system-ui,"Microsoft YaHei",sans-serif}
+main{max-width:1080px;margin:auto;padding:32px 22px 50px}header{border-bottom:1px solid #cfc1d5;padding-bottom:20px;margin-bottom:22px}
+.kicker{font-size:11px;letter-spacing:.22em;color:var(--muted)}h1{font-size:29px;font-weight:550;margin:7px 0 2px}h2{font-size:18px;font-weight:600;margin:0 0 16px}p{margin:5px 0}
+small,.note{color:var(--muted);font-size:12px}.layout{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:16px;align-items:start}
+section{background:var(--paper);border:1px solid var(--line);border-radius:13px;padding:21px;margin-bottom:16px;min-width:0}
+label{display:block;font-size:13px;color:var(--muted)}input,button{font:inherit;color:inherit}input:not([type=range]):not([type=color]){width:100%;border:1px solid #d4c7da;border-radius:7px;padding:8px 10px;background:#fffaf8;min-width:0}input:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button{cursor:pointer;border:1px solid #d4c7da;border-radius:7px;background:transparent;padding:7px 11px;white-space:nowrap}button:hover{background:#eae0ec}button:disabled{opacity:.45;cursor:default}
+input[type=range]{width:100%;accent-color:#927ba3;margin:0}input[type=color]{width:39px;height:34px;border:1px solid var(--line);background:none;padding:2px;border-radius:5px;flex:none}
+.flex{display:flex;gap:9px;align-items:center}.flex>input:not([type=color]){flex:1}.spread{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.dual{display:grid;grid-template-columns:1fr 1fr;gap:10px}.swatch{height:99px;border:1px solid #d9cedc;border-radius:8px;position:relative;overflow:hidden}.checker{background:repeating-conic-gradient(#e0d9e1 0% 25%,#fff 0% 50%) 0 0/16px 16px}.swatch>div{position:absolute;inset:0}
+.sample small{display:block;margin:4px 0 0}.mono,output{font-family:ui-monospace,Consolas,monospace;font-variant-numeric:tabular-nums}.sliders{margin:12px 0}.slide{display:grid;grid-template-columns:25px 1fr 60px;gap:9px;align-items:center;margin:9px 0}.slide output{text-align:right}.result{border-top:1px solid var(--line);padding:9px 0;display:flex;gap:8px;align-items:center;justify-content:space-between}.result>div{min-width:0}.result output{font-size:12px;overflow-wrap:anywhere;display:block}.result button{font-size:12px;padding:4px 9px}.err{min-height:20px;font-size:12px;color:#9b4658}
+.palette{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.palette button{min-width:0;padding:6px 4px;white-space:normal;font-size:11px}.palette .chip{display:block;height:35px;border:1px solid #d4c7da;border-radius:5px;margin-bottom:3px}
+.preview{border:1px solid #d4c7da;border-radius:9px;padding:15px;background:var(--paper)}.preview-title{font-size:23px;border-bottom:1px solid var(--line);padding-bottom:9px}.preview-date{display:flex;justify-content:space-between;border-left:3px solid var(--accent);padding-left:8px;margin:14px 0;color:#65546f}.preview-place{font-size:14px;margin:13px 0;color:#594c62}.preview-row{display:grid;grid-template-columns:48px minmax(0,1fr);gap:8px;align-items:start;margin:9px 0}.preview-time{font-size:13px;padding-top:4px;color:#695b73}.preview-dialogue{border:1px solid var(--line);border-radius:7px;padding:9px;background:var(--card)}.preview-dialogue strong{display:block;font-weight:500;color:#705b82;margin-bottom:3px}.preview-event{color:#65546f}.preview-event span{color:#aa93b7}.fields{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:13px 0}
+footer{border-top:1px solid #cfc1d5;padding-top:12px;color:var(--muted);font-size:12px}.status{min-height:20px;font-size:12px;color:#65546f}
+@media(max-width:760px){main{padding:20px 12px}.layout{grid-template-columns:1fr}section{padding:16px}.palette{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body><main>
+<header><div class="kicker">ALONELIFE / STUDIO TOOLS · 01</div><h1>UI 调色工作台</h1><p class="note">色值转换、透明度混合、回顾面板配色与正文宽度换算。离线使用，无需安装。</p></header>
+<div class="layout">
+<div>
+<section>
+<h2>01 / 颜色计算器</h2>
+<label for="raw">HEX / Godot Color(r, g, b, a) / RGB 整数</label>
+<div class="flex"><input id="raw" value="#DED5DF" spellcheck="false"><input id="picker" type="color" value="#ded5df" aria-label="前景颜色选择"></div>
+<div id="error" class="err" role="status"></div>
+<div class="dual">
+<div class="sample"><div class="swatch checker"><div id="original"></div></div><small>原色及透明度</small><output id="origHex"></output></div>
+<div class="sample"><div class="swatch" id="mixed"></div><small>与背景混合</small><output id="mixedHex"></output></div>
+</div>
+<div class="sliders" id="sliders"></div>
+<label for="bg">背景色（不透明）</label><div class="flex"><input id="bg" value="#FAF4F1" spellcheck="false"><input type="color" id="bgPicker" value="#faf4f1" aria-label="背景颜色选择"></div>
+<p class="note">背景使用不透明 RGB；输入非法时保留上次有效颜色。</p>
+<div id="results" style="margin-top:13px"></div>
+<div class="spread"><button id="reset">重置</button><div id="status" class="status" role="status"></div></div>
+</section>
+<section><h2>02 / 工程常用色</h2><p class="note">点击色块载入计算器。基于当前工程主题和回顾样式。</p><div id="palette" class="palette" style="margin-top:12px"></div></section>
+</div>
+<div>
+<section><h2>03 / 回顾配色预览</h2>
+<div id="preview" class="preview">
+<div class="preview-title">回顾</div>
+<div class="preview-date"><span>星期一</span><span>第 1 天</span></div>
+<div class="preview-place">⌖　公寓 · 卧室</div>
+<div class="preview-row"><span class="preview-time">08:30</span><div class="preview-event"><span>◆</span>　起床</div></div>
+<div class="preview-row"><span class="preview-time">09:00</span><div class="preview-dialogue"><strong>GPT</strong>早上好喵！今天也一起制作游戏吧。</div></div>
+<div class="preview-place" style="margin-top:22px">⌖　商业街 · 书店</div>
+<div class="preview-row"><span class="preview-time">11:00</span><div class="preview-event"><span>◆</span>　购买书籍</div></div>
+</div>
+<div class="fields" id="previewFields"></div>
+<div class="flex"><button id="previewReset">恢复预设</button><label class="flex"><input id="border" type="checkbox" checked>对白细描边</label></div>
+<p class="note">用于比较配色，不模拟 Godot 的字体及实际布局。</p></section>
+<section><h2>04 / 正文宽度换算</h2>
+<div class="fields">
+<label>原正文宽度 (px)<input id="width" type="number" value="570" min="1" step="1"></label>
+<label>原字号 (px)<input id="fontA" type="number" value="26" min="1" step="1"></label>
+<label>目标字号 (px)<input id="fontB" type="number" value="22" min="1" step="1"></label>
+<label>目标卡片左右内边距之和 (px)<input id="padding" type="number" value="24" min="0" step="1"></label>
+</div>
+<div class="result"><div><small>目标正文宽度</small><output id="targetWidth" style="font-size:23px"></output></div></div>
+<div class="result"><div><small>目标卡片宽度（正文 + 内边距）</small><output id="targetCard"></output></div></div>
+<p class="note">按字号比例估算，实际换行由字体、字间距和布局决定。卡片宽度不包含时间栏。</p></section>
+</div>
+</div>
+<footer>AloneLife · 本地开发辅助工具　/　普通 sRGB 数值 Alpha 混合；实际引擎渲染可能略有差异。示例星期不代表正式游戏日历设定。</footer>
+</main>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const clamp=(v,l,h)=>Math.max(l,Math.min(h,v));
+const hx=v=>Math.round(clamp(v,0,255)).toString(16).padStart(2,"0").toUpperCase();
+const hex=c=>"#"+c.slice(0,3).map(hx).join("");
+function parse(s){
+ s=s.trim();
+ let m=s.match(/^#?([0-9a-f]{6})([0-9a-f]{2})?$/i);
+ if(m)return [0,2,4].map(i=>parseInt(m[1].slice(i,i+2),16)).concat(m[2]?parseInt(m[2],16)/255:1);
+ m=s.match(/^Color\s*\(([^)]+)\)$/i);
+ if(m){const p=m[1].split(",").map(x=>x.trim());if(p.some(x=>x===""))return null;const a=p.map(Number);if((a.length===3||a.length===4)&&a.every(x=>Number.isFinite(x)&&x>=0&&x<=1))return a.slice(0,3).map(x=>x*255).concat(a[3]??1);return null}
+ m=s.match(/^(?:rgba?\s*\(\s*)?(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})(?:\s*,\s*(\d*\.?\d+))?\s*\)?$/i);
+ if(m){const a=m.slice(1,4).map(Number),alpha=m[4]===undefined?1:Number(m[4]);if(a.every(x=>x<=255)&&alpha>=0&&alpha<=1)return a.concat(alpha)}
+ return null;
+}
+let c=[222,213,223,1], b=[250,244,241,1], good=true;
+const channels=["R","G","B","A"];
+channels.forEach((n,i)=>{
+ const d=document.createElement("div");d.className="slide";
+ const l=document.createElement("label");l.htmlFor="sl"+i;l.textContent=n;
+ const input=document.createElement("input");input.type="range";input.id="sl"+i;input.min=0;input.max=i===3?100:255;input.step=i===3?.1:1;input.setAttribute("aria-label",i===3?"不透明度":n);
+ const out=document.createElement("output");out.id="v"+i;d.append(l,input,out);$("sliders").append(d);
+ input.addEventListener("input",()=>{c[i]=Number(input.value)/(i===3?100:1);good=true;$("error").textContent="";$("raw").value=godot(c);render()})
+});
+const formats=[["HEX","hex"],["HEX（含 Alpha）","rgbaHex"],["Godot Color（0–1）","godot"],["RGB / A","rgb"],["混合后的 HEX","mixed"]];
+let values={};
+formats.forEach(([label,key])=>{
+ const d=document.createElement("div");d.className="result";const a=document.createElement("div"),s=document.createElement("small"),o=document.createElement("output"),bt=document.createElement("button");
+ s.textContent=label;o.id="out_"+key;a.append(s,o);bt.textContent="复制";bt.addEventListener("click",()=>copy(values[key]));d.append(a,bt);$("results").append(d);
+});
+function godot(a){return "Color("+a.slice(0,3).map(v=>(v/255).toFixed(6)).join(", ")+", "+a[3].toFixed(6)+")"}
+function render(){
+ const rgb=c.slice(0,3).map(x=>Math.round(x));
+ const mix=c.slice(0,3).map((v,i)=>v*c[3]+b[i]*(1-c[3]));
+ const hc=hex(c),hm=hex(mix);
+ $("picker").value=hc.toLowerCase();$("bgPicker").value=hex(b).toLowerCase();
+ $("original").style.background=`rgba(${rgb.join(",")},${c[3]})`;$("mixed").style.background=hm;
+ $("origHex").textContent=hc+hx(c[3]*255);$("mixedHex").textContent=hm;
+ channels.forEach((_,i)=>{$("sl"+i).value=i===3?c[3]*100:c[i];$("v"+i).textContent=i===3?(c[3]*100).toFixed(1)+"%":Math.round(c[i])});
+ values={hex:hc,rgbaHex:hc+hx(c[3]*255),godot:godot(c),rgb:rgb.join(", ")+", "+c[3].toFixed(4),mixed:hm};
+ formats.forEach(([_,key])=>$("out_"+key).textContent=values[key]);document.querySelectorAll("#results button").forEach(bt=>bt.disabled=!good);
+}
+function load(s){$("raw").value=s;readRaw()}
+function readRaw(){const parsed=parse($("raw").value);good=!!parsed;$("error").textContent=good?"":"请输入有效的 HEX、Color() 或 RGB。";if(parsed)c=parsed;render()}
+$("raw").addEventListener("input",readRaw);
+$("picker").addEventListener("input",()=>{c=parse($("picker").value).slice(0,3).concat(c[3]);load(godot(c))});
+$("bg").addEventListener("input",()=>{const p=parse($("bg").value);$("bg").setAttribute("aria-invalid",String(!p));if(p){b=p.slice(0,3).concat(1);render()}});
+$("bgPicker").addEventListener("input",()=>{$("bg").value=$("bgPicker").value.toUpperCase();b=parse($("bg").value);render()});
+$("reset").addEventListener("click",()=>{b=[250,244,241,1];$("bg").value="#FAF4F1";load("#DED5DF")});
+async function copy(s){try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(s)}else{const t=document.createElement("textarea");t.value=s;t.style.position="fixed";t.style.opacity="0";document.body.append(t);t.select();const ok=document.execCommand("copy");t.remove();if(!ok)throw Error("copy")} $("status").textContent="已复制"}catch{$("status").textContent="无法自动复制，请选中结果手动复制。"}}
+const palette=[["主面板","#FAF4F1"],["对白底色","#F2ECEB"],["正文","#44364E"],["说话者","#705B82"],["章节标记","#AA93B7"],["时间","#695B73"],["地点","#594C62"],["事件","#65546F"],["对白描边","#DED5DF"],["滑块","#B8A7C4"],["滑轨","#EFE8EC"],["滑块悬停","#A08AB0"]];
+palette.forEach(([n,h])=>{let bt=document.createElement("button"),sw=document.createElement("span");sw.className="chip";sw.style.background=h;bt.append(sw,document.createTextNode(n),document.createElement("br"),document.createTextNode(h));bt.addEventListener("click",()=>load(h));$("palette").append(bt)});
+const presets=[["panel","主面板","#FAF4F1"],["card","对白背景","#F2ECEB"],["edge","对白描边","#DED5DF"],["body","正文","#44364E"],["speaker","说话者","#705B82"],["time","时间","#695B73"],["place","地点","#594C62"],["event","事件","#65546F"]];
+presets.forEach(([k,n,h])=>{const l=document.createElement("label"),d=document.createElement("div"),p=document.createElement("input");l.textContent=n;d.className="flex";p.type="color";p.id="pv_"+k;p.value=h.toLowerCase();p.setAttribute("aria-label",n);const t=document.createElement("span");t.className="mono";t.style.fontSize="11px";t.id="ph_"+k;d.append(p,t);l.append(d);$("previewFields").append(l);p.addEventListener("input",preview)});
+function preview(){const v={};presets.forEach(([k])=>{v[k]=$("pv_"+k).value;$("ph_"+k).textContent=v[k].toUpperCase()});$("preview").style.background=v.panel;document.querySelectorAll(".preview-dialogue").forEach(e=>{e.style.background=v.card;e.style.borderColor=$("border").checked?v.edge:"transparent";e.style.color=v.body});document.querySelectorAll(".preview-dialogue strong").forEach(e=>e.style.color=v.speaker);document.querySelectorAll(".preview-time").forEach(e=>e.style.color=v.time);document.querySelectorAll(".preview-place").forEach(e=>e.style.color=v.place);document.querySelectorAll(".preview-event").forEach(e=>e.style.color=v.event)}
+$("border").addEventListener("change",preview);$("previewReset").addEventListener("click",()=>{presets.forEach(([k,_,h])=>$("pv_"+k).value=h.toLowerCase());$("border").checked=true;preview()});
+function widths(){const [w,a,z,p]=["width","fontA","fontB","padding"].map(k=>Number($(k).value));const ok=w>0&&a>0&&z>0&&p>=0&&["width","fontA","fontB","padding"].every(k=>$(k).value!=="");$("targetWidth").textContent=ok?(w*z/a).toFixed(1)+" px":"—";$("targetCard").textContent=ok?(w*z/a+p).toFixed(1)+" px":"—"}
+["width","fontA","fontB","padding"].forEach(k=>$(k).addEventListener("input",widths));
+render();preview();widths();
+</script></body></html>

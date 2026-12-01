@@ -1,0 +1,43 @@
+[gd_scene format=3 uid="uid://brrrqj7vfnn1o"]
+
+[ext_resource type="Theme" uid="uid://cgv888ton1iam" path="res://assets/ui/styles/alonelife_theme.tres" id="1"]
+
+[node name="BacklogGroup" type="HBoxContainer" unique_id=627755436]
+custom_minimum_size = Vector2(0, 44)
+offset_right = 411.0
+offset_bottom = 44.0
+mouse_filter = 2
+theme = ExtResource("1")
+theme_override_constants/separation = 8
+
+[node name="GroupMarker" type="ColorRect" parent="." unique_id=1967841557]
+custom_minimum_size = Vector2(3, 20)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+color = Color(0.6666667, 0.5764706, 0.7176471, 1)
+
+[node name="DayLabel" type="Label" parent="." unique_id=1394794690]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 1
+size_flags_stretch_ratio = 6.0
+theme_type_variation = &"BacklogGroupTitle"
+text = "第一天"
+vertical_alignment = 1
+
+[node name="WeekLabel" type="Label" parent="." unique_id=266860069]
+layout_mode = 2
+size_flags_vertical = 1
+size_flags_stretch_ratio = 6.0
+theme_type_variation = &"BacklogGroupTitle"
+theme_override_colors/font_color = Color(0.4117647, 0.35686275, 0.4509804, 1)
+theme_override_font_sizes/font_size = 22
+text = "星期一"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="GroupEndPadding" type="Control" parent="." unique_id=406130833]
+custom_minimum_size = Vector2(16, 0)
+layout_mode = 2
+mouse_filter = 2

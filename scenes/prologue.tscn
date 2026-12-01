@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://bsquwmchore30" path="res://scripts/prologue.gd" id="1_5jffm"]
 [ext_resource type="FontFile" uid="uid://co8m8bli7mav0" path="res://fonts/LXGWWenKai-Medium.ttf" id="2_8byya"]
+[ext_resource type="StyleBox" uid="uid://d4frbsq0fmgsc" path="res://assets/ui/styles/buttons/button_focus.tres" id="3_6e114"]
 [ext_resource type="PackedScene" uid="uid://bjgml3cc0ysgi" path="res://scenes/dialogue_box.tscn" id="3_8byya"]
 [ext_resource type="Script" uid="uid://btp4gtenbnnwf" path="res://scripts/dialogue_controller.gd" id="4_1wrf5"]
 
@@ -103,6 +104,7 @@ offset_right = -6.0
 offset_bottom = 50.0
 grow_horizontal = 0
 theme_override_colors/font_color = Color(0.34901962, 0.29803923, 0.38431373, 1)
+theme_override_colors/font_focus_color = Color(0.34901962, 0.29803923, 0.38431373, 1)
 theme_override_colors/font_pressed_color = Color(0.29411766, 0.2509804, 0.32941177, 1)
 theme_override_colors/font_hover_color = Color(0.31764707, 0.28235295, 0.35686275, 1)
 theme_override_fonts/font = ExtResource("2_8byya")
@@ -110,14 +112,12 @@ theme_override_font_sizes/font_size = 24
 theme_override_styles/normal = SubResource("StyleBoxFlat_x1kem")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_8byya")
 theme_override_styles/hover = SubResource("StyleBoxFlat_1wrf5")
+theme_override_styles/focus = ExtResource("3_6e114")
 text = "返回主菜单"
 icon_alignment = 1
 
 [node name="DialogueBox" parent="." unique_id=2098096401 instance=ExtResource("3_8byya")]
 layout_mode = 1
-characters_per_second = 12.0
-advance_on_background_click = true
-advance_on_keyboard = true
 
 [node name="DialogueController" type="Node" parent="." unique_id=855657198]
 script = ExtResource("4_1wrf5")

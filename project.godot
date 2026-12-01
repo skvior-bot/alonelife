@@ -26,6 +26,7 @@ SettingsManager="*uid://u8kdl2qhsn7u"
 UIManager="*uid://dcuy55lq5f1ka"
 GameSession="*uid://dxrut24k05soi"
 StoryReadHistory="*uid://c6xgg4nlqdqt6"
+DialogueHistory="*uid://5cat1oe4qnes"
 
 [display]
 

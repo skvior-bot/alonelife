@@ -1,10 +1,14 @@
 extends Node
 
+const BACKLOG_SCENE := preload("res://scenes/backlog_panel.tscn")
+const HIDE_HINT_SCENE := preload("res://scenes/dialogue_hide_hint.tscn")
+
 @onready var dialogue_box = $"../DialogueBox"
 
 @export_range(0.1, 10.0, 0.1) var auto_wait_seconds: float = 1.2
 @export_range(1.5, 8.0, 0.5) var skip_text_multiplier: float = 3.0
 @export_range(0.05, 1.0, 0.05) var skip_wait_seconds: float = 0.5
+@export var show_hide_restore_hint: bool = true
 
 signal finished
 
@@ -13,6 +17,12 @@ var line_index: int = 0
 var auto_play_enabled: bool = false
 var skip_enabled: bool = false
 var advance_timer: Timer
+var backlog_panel: CanvasLayer
+var hide_hint: CanvasLayer
+var _backlog_active: bool = false
+
+var _history_scene_name: String = ""
+var _current_line_recorded: bool = false
 
 func _ready() -> void:
 	# 单次计时器，每句对白重新计时
@@ -22,16 +32,29 @@ func _ready() -> void:
 	advance_timer.timeout.connect(_on_advance_timeout)
 	
 	dialogue_box.advance_requested.connect(_on_advance_requested)
-	dialogue_box.typing_finished.connect(_schedule_next_advance)
+	dialogue_box.typing_finished.connect(_on_typing_finished)
 	dialogue_box.auto_play_toggled.connect(_set_auto_play)
 	dialogue_box.skip_toggled.connect(_set_skip)
+	backlog_panel = BACKLOG_SCENE.instantiate()
+	add_child(backlog_panel)
+	backlog_panel.visibility_changed.connect(_on_backlog_visibility_changed)
+	dialogue_box.backlog_requested.connect(_open_backlog)
+	hide_hint = HIDE_HINT_SCENE.instantiate()
+	add_child(hide_hint)
+	dialogue_box.hide_requested.connect(_toggle_dialogue_hidden)
 
 # 开始一段对白
-func play(new_lines: Array[Dictionary]) -> void:
+func play(new_lines: Array[Dictionary], scene_name: String = "") -> void:
+	hide_hint.dismiss()
+	dialogue_box.manually_hidden = false
+	if _backlog_active:
+		UIManager.close_panel(backlog_panel)
+	dialogue_box.set_playback_suspended(_backlog_active)
 	_set_auto_play(false)
 	_set_skip(false)
 	advance_timer.stop()
 	lines = new_lines.duplicate()
+	_history_scene_name = scene_name
 	line_index = 0
 	_show_current_line()
 
@@ -42,10 +65,13 @@ func _show_current_line() -> void:
 		_set_skip(false)
 		dialogue_box.set_skip_available(false)
 		advance_timer.stop()
-		dialogue_box.hide()
+		hide_hint.dismiss()
+		dialogue_box.end_dialogue()
 		finished.emit()
 		return
 		
+	_current_line_recorded = false
+	
 	# 在显示未读对白前停止快进
 	var read: bool = is_current_line_read()
 	dialogue_box.set_skip_available(read)
@@ -57,8 +83,33 @@ func _show_current_line() -> void:
 	dialogue_box.show_line(
 		line["speaker"],
 		line["text"],
-		line.get("portrait", null)
+		line.get("portrait", null),
+		read
 	)
+	_sync_dialogue_presentation()
+
+# 完整显示当前对白时记录一次，与永久已读判定分离。
+func _on_typing_finished() -> void:
+	if line_index < 0 or line_index >= lines.size():
+		return
+		
+	if not dialogue_box.line_active or dialogue_box.is_typing:
+		return
+		
+	if _current_line_recorded:
+		return
+		
+	_current_line_recorded = true
+	var line: Dictionary = lines[line_index]
+	
+	DialogueHistory.append_dialogue(
+		line["speaker"],
+		line["text"],
+		_history_scene_name,
+		GameSession.get_history_context()
+	)
+	
+	_schedule_next_advance()
 
 # 接收对话框的下一句请求
 func _on_advance_requested() -> void:
@@ -75,7 +126,7 @@ func _on_advance_requested() -> void:
 	_show_current_line()
 
 # 读取并校验 JSON 剧情，成功后才开始播放
-func play_from_json(path: String) -> bool:
+func play_from_json(path: String, scene_name: String = "") -> bool:
 	var file := FileAccess.open(path, FileAccess.READ)
 	if file == null:
 		return _story_error(path, "无法打开文件")
@@ -152,7 +203,7 @@ func play_from_json(path: String) -> bool:
 			"portrait": portrait
 		})
 		
-	play(new_lines)
+	play(new_lines, scene_name)
 	return true
 
 # 统一输出剧情读取错误
@@ -197,7 +248,9 @@ func _schedule_next_advance() -> void:
 
 # 菜单打开时暂停自动推进计时
 func _process(_delta: float) -> void:
-	advance_timer.paused = UIManager.has_blocking_ui() or not dialogue_box.is_visible_in_tree()
+	advance_timer.paused = UIManager.has_blocking_ui() or dialogue_box.playback_suspended or not dialogue_box.is_visible_in_tree()
+	if hide_hint.visible and (UIManager.has_blocking_ui() or not dialogue_box.manually_hidden or not dialogue_box.line_active):
+		hide_hint.dismiss()
 
 # 自动推进仍使用统一的推进接口
 func _on_advance_timeout() -> void:
@@ -222,3 +275,56 @@ func is_current_line_read() -> bool:
 	return StoryReadHistory.is_read(
 		str(lines[line_index].get("read_key", ""))
 	)
+
+# 回顾允许从正常对白或手动隐藏状态进入。
+func _open_backlog() -> void:
+	if UIManager.has_blocking_ui() or not dialogue_box.line_active:
+		return
+		
+	if not dialogue_box.is_visible_in_tree() and not dialogue_box.manually_hidden:
+		return
+		
+	hide_hint.dismiss()
+	backlog_panel.open()
+
+# 回顾状态与手动隐藏状态独立，退出回顾恢复进入前的状态。
+func _on_backlog_visibility_changed() -> void:
+	if not is_inside_tree() or not is_instance_valid(dialogue_box):
+		return
+		
+	_backlog_active = backlog_panel.visible
+	if _backlog_active:
+		hide_hint.dismiss()
+	_sync_dialogue_presentation()
+
+func _toggle_dialogue_hidden() -> void:
+	if UIManager.has_blocking_ui() or _backlog_active or not dialogue_box.line_active:
+		return
+		
+	if not dialogue_box.is_visible_in_tree() and not dialogue_box.manually_hidden:
+		return
+		
+	dialogue_box.manually_hidden = not dialogue_box.manually_hidden
+	hide_hint.dismiss()
+	if dialogue_box.manually_hidden:
+		var focused: Control = get_viewport().gui_get_focus_owner()
+		if is_instance_valid(focused):
+			focused.release_focus()
+	_sync_dialogue_presentation()
+	
+	if dialogue_box.manually_hidden and show_hide_restore_hint:
+		hide_hint.present()
+
+# 只冻结对白的 Tween 和推进 Timer，不暂停场景树。
+func _sync_dialogue_presentation() -> void:
+	var suspended: bool = _backlog_active or dialogue_box.manually_hidden
+	if suspended:
+		advance_timer.paused = true
+		dialogue_box.set_playback_suspended(true)
+		dialogue_box.hide()
+		
+	else:
+		if dialogue_box.line_active:
+			dialogue_box.show()
+		dialogue_box.set_playback_suspended(false)
+		advance_timer.paused = UIManager.has_blocking_ui() or not dialogue_box.is_visible_in_tree()

@@ -6,6 +6,8 @@
 [ext_resource type="Texture2D" uid="uid://bjre1tift5i10" path="res://assets/ui/icons/dialogue_auto.svg" id="5_p0wdv"]
 [ext_resource type="Texture2D" uid="uid://cst18uchcxk53" path="res://assets/ui/icons/dialogue_skip.svg" id="6_c26ww"]
 [ext_resource type="Texture2D" uid="uid://bajtfnyk74bm3" path="res://assets/ui/icons/dialogue_next.svg" id="6_pehjr"]
+[ext_resource type="Texture2D" uid="uid://dnavqkjf63576" path="res://assets/ui/icons/dialogue_backlog.svg" id="7_backlog"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/dialogue_hide.svg" id="8_hide"]
 
 [node name="DialogueBox" type="HBoxContainer" unique_id=2098096401]
 anchors_preset = 7
@@ -115,10 +117,16 @@ expand_mode = 1
 stretch_mode = 5
 
 [node name="Toolbar" type="HBoxContainer" parent="DialogueContent/BodyFrame/BodyContent/IndicatorSlot" unique_id=1793900200]
-custom_minimum_size = Vector2(150, 0)
-layout_mode = 0
-offset_right = 72.0
-offset_bottom = 28.0
+custom_minimum_size = Vector2(306, 0)
+layout_mode = 1
+anchors_preset = 4
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = -7.0
+offset_top = -14.0
+offset_right = 299.0
+offset_bottom = 14.0
+grow_vertical = 2
 mouse_filter = 2
 theme_override_constants/separation = 6
 
@@ -142,4 +150,25 @@ theme_type_variation = &"DialogueToolButton"
 toggle_mode = true
 text = "快进"
 icon = ExtResource("6_c26ww")
+alignment = 0
+
+[node name="BacklogButton" type="Button" parent="DialogueContent/BodyFrame/BodyContent/IndicatorSlot/Toolbar" unique_id=1250753457]
+custom_minimum_size = Vector2(72, 28)
+layout_mode = 2
+focus_mode = 0
+theme = ExtResource("1_theme")
+theme_type_variation = &"DialogueToolButton"
+text = "回顾"
+icon = ExtResource("7_backlog")
+alignment = 0
+
+
+[node name="HideButton" type="Button" parent="DialogueContent/BodyFrame/BodyContent/IndicatorSlot/Toolbar"]
+custom_minimum_size = Vector2(72, 28)
+layout_mode = 2
+focus_mode = 0
+theme = ExtResource("1_theme")
+theme_type_variation = &"DialogueToolButton"
+text = "隐藏"
+icon = ExtResource("8_hide")
 alignment = 0

@@ -1,0 +1,35 @@
+[gd_scene format=3 uid="uid://ebin5kkrbq6n"]
+
+[ext_resource type="Theme" uid="uid://cgv888ton1iam" path="res://assets/ui/styles/alonelife_theme.tres" id="1_pwhj4"]
+[ext_resource type="Texture2D" uid="uid://djj71t7t4i38t" path="res://assets/ui/icons/backlog_location.svg" id="2_krf7v"]
+
+[node name="BacklogLocation" type="HBoxContainer" unique_id=1821013742]
+custom_minimum_size = Vector2(0, 38)
+offset_right = 40.0
+offset_bottom = 40.0
+mouse_filter = 2
+theme = ExtResource("1_pwhj4")
+theme_override_constants/separation = 6
+
+[node name="LocationIndent" type="Control" parent="." unique_id=1827145666]
+custom_minimum_size = Vector2(4, 0)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="LocationIcon" type="TextureRect" parent="." unique_id=1728943597]
+self_modulate = Color(0.39607844, 0.32941177, 0.43529412, 1)
+custom_minimum_size = Vector2(24, 24)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+texture = ExtResource("2_krf7v")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="LocationLabel" type="Label" parent="." unique_id=1296744534]
+layout_mode = 2
+size_flags_horizontal = 3
+theme = ExtResource("1_pwhj4")
+theme_type_variation = &"BacklogLocation"
+text = "公寓 · 卧室"
+vertical_alignment = 1
