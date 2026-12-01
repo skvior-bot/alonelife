@@ -24,10 +24,3 @@
 | `assets/`、`fonts/`、`audio/` | 美术、字体及音频资源 |
 | `tools/` | 辅助工具与测试 |
 | `AGENTS.md` | AI 协作规范与开发保护约定 |
-
-## 仓库与发布
-
-- [GitHub 仓库](https://github.com/skvior-bot/alonelife)
-- [试玩包 v0.1.0-alpha.1](https://github.com/skvior-bot/alonelife/releases/tag/v0.1.0-alpha.1)（Windows x86_64）
-
-`ref/`、`留档/`、`tools/Godot_Linux/` 与 `.godot/` 为本地参考、备份、引擎包或缓存，不入库。
