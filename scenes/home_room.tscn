@@ -1,0 +1,121 @@
+[gd_scene format=3 uid="uid://vrlr8ms5nmd1"]
+
+[ext_resource type="Theme" uid="uid://cgv888ton1iam" path="res://assets/ui/styles/alonelife_theme.tres" id="1_nwoxa"]
+
+[node name="HomeRoom" type="Control" unique_id=1431258162]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = ExtResource("1_nwoxa")
+
+[node name="Background" type="ColorRect" parent="." unique_id=1231995216]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.94509804, 0.92941177, 0.9490196, 1)
+
+[node name="Hotspots" type="Control" parent="." unique_id=967811679]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="HUD" type="Control" parent="." unique_id=8550021]
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Title" type="VBoxContainer" parent="HUD" unique_id=124572941]
+layout_mode = 0
+offset_left = 2.0
+offset_top = 2.0
+offset_right = 1150.0
+offset_bottom = 646.0
+
+[node name="GameName" type="Label" parent="HUD/Title" unique_id=1069055827]
+layout_mode = 2
+
+[node name="Subtitle" type="Label" parent="HUD/Title" unique_id=1399703445]
+layout_mode = 2
+
+[node name="DateCard" type="PanelContainer" parent="HUD" unique_id=1818841722]
+layout_mode = 1
+offset_left = 16.0
+offset_top = 76.0
+offset_right = 240.0
+offset_bottom = 148.0
+mouse_filter = 2
+
+[node name="DateColumn" type="VBoxContainer" parent="HUD/DateCard" unique_id=1296162056]
+layout_mode = 2
+
+[node name="Date" type="Label" parent="HUD/DateCard/DateColumn" unique_id=1639654523]
+layout_mode = 2
+size_flags_vertical = 1
+
+[node name="TimeRow" type="HBoxContainer" parent="HUD/DateCard/DateColumn" unique_id=1781567712]
+layout_mode = 2
+
+[node name="Time" type="Label" parent="HUD/DateCard/DateColumn/TimeRow" unique_id=1284404379]
+layout_mode = 2
+
+[node name="Weather" type="Label" parent="HUD/DateCard/DateColumn/TimeRow" unique_id=852405763]
+layout_mode = 2
+
+[node name="ResourceCard" type="PanelContainer" parent="HUD" unique_id=1980743478]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -376.0
+offset_top = 16.0
+offset_right = -16.0
+offset_bottom = 88.0
+grow_horizontal = 0
+
+[node name="ResourceRow" type="HBoxContainer" parent="HUD/ResourceCard" unique_id=219939948]
+layout_mode = 2
+
+[node name="Stamina" type="Label" parent="HUD/ResourceCard/ResourceRow" unique_id=1318962225]
+layout_mode = 2
+
+[node name="Inspiration" type="Label" parent="HUD/ResourceCard/ResourceRow" unique_id=1948178009]
+layout_mode = 2
+
+[node name="Money" type="Label" parent="HUD/ResourceCard/ResourceRow" unique_id=1885658106]
+layout_mode = 2
+
+[node name="EventManager" type="PanelContainer" parent="HUD" unique_id=1964078823]
+layout_mode = 0
+offset_left = 2.0
+offset_top = 2.0
+offset_right = 1150.0
+offset_bottom = 646.0
+
+[node name="PhoneButton" type="Button" parent="HUD" unique_id=1587117143]
+layout_mode = 0
+offset_left = 2.0
+offset_top = 2.0
+offset_right = 1150.0
+offset_bottom = 646.0
+
+[node name="InteractionLayer" type="Control" parent="." unique_id=785473505]
+anchors_preset = 0
+offset_right = 40.0
+offset_bottom = 40.0
