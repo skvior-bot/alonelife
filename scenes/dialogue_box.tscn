@@ -7,7 +7,7 @@
 [ext_resource type="Texture2D" uid="uid://cst18uchcxk53" path="res://assets/ui/icons/dialogue_skip.svg" id="6_c26ww"]
 [ext_resource type="Texture2D" uid="uid://bajtfnyk74bm3" path="res://assets/ui/icons/dialogue_next.svg" id="6_pehjr"]
 [ext_resource type="Texture2D" uid="uid://dnavqkjf63576" path="res://assets/ui/icons/dialogue_backlog.svg" id="7_backlog"]
-[ext_resource type="Texture2D" path="res://assets/ui/icons/dialogue_hide.svg" id="8_hide"]
+[ext_resource type="Texture2D" uid="uid://b6hly18dfrlp7" path="res://assets/ui/icons/dialogue_hide.svg" id="8_hide"]
 
 [node name="DialogueBox" type="HBoxContainer" unique_id=2098096401]
 anchors_preset = 7
@@ -87,7 +87,6 @@ theme = ExtResource("1_theme")
 theme_type_variation = &"DialogueText"
 text = "欢迎回家喵！
 这里是 AloneLife 的新版对话框。"
-fit_content = true
 scroll_active = false
 
 [node name="IndicatorSlot" type="Control" parent="DialogueContent/BodyFrame/BodyContent" unique_id=1572537161]
@@ -162,8 +161,7 @@ text = "回顾"
 icon = ExtResource("7_backlog")
 alignment = 0
 
-
-[node name="HideButton" type="Button" parent="DialogueContent/BodyFrame/BodyContent/IndicatorSlot/Toolbar"]
+[node name="HideButton" type="Button" parent="DialogueContent/BodyFrame/BodyContent/IndicatorSlot/Toolbar" unique_id=55048641]
 custom_minimum_size = Vector2(72, 28)
 layout_mode = 2
 focus_mode = 0

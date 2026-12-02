@@ -7,6 +7,7 @@ const SKIP_ACTIVE_ICON := preload("res://assets/ui/icons/dialogue_skip_active.sv
 const SKIP_DISABLED_ICON := preload("res://assets/ui/icons/dialogue_skip_disabled.svg")
 
 const BACKLOG_WHEEL_QUIET_MSEC: int = 200
+const DIALOGUE_LINES_PER_PAGE: int = 2
 
 @onready var portrait_frame: PanelContainer = $PortraitFrame
 @onready var avatar: TextureRect = $PortraitFrame/Avatar
@@ -29,6 +30,8 @@ const BACKLOG_WHEEL_QUIET_MSEC: int = 200
 @export var advance_on_keyboard: bool = true
 
 signal advance_requested
+signal page_finished
+signal page_advance_requested
 signal typing_finished
 signal auto_play_toggled(enabled: bool)
 signal skip_toggled(enabled: bool)
@@ -54,6 +57,9 @@ var indicator_hovered: bool = false
 var is_typing: bool = false
 var line_active: bool = false
 
+var _dialogue_pages: Array[String] = []
+var _current_page_index: int = 0
+
 var body_style: StyleBoxFlat
 var border_normal_color: Color
 var border_hover_color: Color
@@ -62,6 +68,9 @@ var hover_modulate: Color
 
 
 func _ready() -> void:
+	# 正文高度由固定面板提供，不允许内容反向撑高容器。
+	dialogue_text.fit_content = false
+	dialogue_text.threaded = false
 	# 创建独立的正文面板样式
 	body_style = body_frame.get_theme_stylebox("panel").duplicate() as StyleBoxFlat
 	body_frame.add_theme_stylebox_override("panel", body_style)
@@ -88,7 +97,7 @@ func _ready() -> void:
 	_bind_tool_hint(backlog_button, _get_backlog_hint_text)
 	hide_button.pressed.connect(_request_hide)
 	_bind_tool_hint(hide_button, _get_hide_hint_text)
-
+	
 	# 单次按键提示，避免持续占据阅读区域
 	skip_hint_timer = Timer.new()
 	skip_hint_timer.one_shot = true
@@ -107,32 +116,137 @@ func _on_visibility_changed() -> void:
 	elif line_active and not is_typing:
 		next_indicator.modulate.a = 1.0
 
-# 显示一条对话
+# 显示一条对话：同步完成分页并启动首屏打字，不等待 Container 排版帧。
 func show_line(speaker: String, content: String, portrait: Texture2D = null, read: bool = false) -> void:
-	# 每句开始时固定已读颜色，不修改共享 Theme
+	if typing_tween != null and typing_tween.is_valid():
+		typing_tween.kill()
+	typing_tween = null
+	is_typing = false
+	line_active = false
+	next_indicator.modulate.a = 0.0
+	_dialogue_pages.clear()
+	_current_page_index = 0
+	
+	# 每句开始时固定已读颜色，不修改共享 Theme。
 	if read:
 		dialogue_text.add_theme_color_override("default_color", dialogue_text.get_theme_color("read_color"))
 	else:
 		dialogue_text.remove_theme_color_override("default_color")
 	speaker_name.text = speaker
-	dialogue_text.text = content
 	avatar.texture = portrait
-	
 	name_plate.visible = not speaker.is_empty()
 	portrait_frame.visible = portrait != null
 	
-	# 恢复有头像时的原始布局
+	# 有头像和无头像共用同一正文宽度、右边缘和底边。
+	var portrait_width: float = portrait_frame.get_combined_minimum_size().x
+	var separation: int = get_theme_constant("separation")
 	offset_left = original_offset_left
 	offset_right = original_offset_right
-	
-	# 无头像时缩小宽度，保持正文位置不变
 	if portrait == null:
-		var portrait_width: float = portrait_frame.get_combined_minimum_size().x
-		var separation: int = get_theme_constant("separation")
-		
 		offset_left += portrait_width + separation
-	
+		
+	# 由固定场景的锚点偏移、头像占位及正文边距得出逻辑尺寸。
+	# 当前场景：776 - 144 - 10 - 52 = 570；136 - 24 - 28 - 8 = 76。
+	# Container 下一帧仍按同一布局分配尺寸；无需等待它才开始播放。
+	var body_content: VBoxContainer = $DialogueContent/BodyFrame/BodyContent
+	var indicator_slot: Control = $DialogueContent/BodyFrame/BodyContent/IndicatorSlot
+	var padding: Vector2 = body_style.get_minimum_size()
+	var text_width: float = maxf(1.0, original_offset_right - original_offset_left - portrait_width - separation - padding.x)
+	var text_height: float = maxf(1.0, body_frame.custom_minimum_size.y - padding.y - indicator_slot.get_combined_minimum_size().y - body_content.get_theme_constant("separation"))
+	dialogue_text.fit_content = false
+	dialogue_text.scroll_active = false
+	dialogue_text.visible_characters_behavior = TextServer.VC_CHARS_AFTER_SHAPING
+	dialogue_text.visible_characters = -1
+	dialogue_text.size = Vector2(text_width, text_height)
 	show()
+	
+	_dialogue_pages = _split_dialogue_pages(content, text_height)
+	_show_page(0)
+
+# 每页保留对应的原始展示片段；页尾换行由翻页本身表达，
+# 避免把原本两行的页面变成两行正文加一行空白。
+func _page_display_text(source: String, has_next: bool) -> String:
+	if has_next and source.ends_with("\n"):
+		return source.substr(0, source.length() - 1)
+	return source
+
+# 只测量正文，不启用 fit_content，也不改变原始剧情或历史记录。
+func _page_fits(content: String, text_height: float) -> bool:
+	dialogue_text.text = content
+	return dialogue_text.get_line_count() <= DIALOGUE_LINES_PER_PAGE and dialogue_text.get_content_height() <= text_height + 1.0
+
+# 在复合字符边界内选取能放下的前缀，避免截断组合音标或 ZWJ Emoji。
+# 优先使用 Godot 的真实换行位置；少数特殊排版再缩短候选前缀。
+func _safe_page_cut(remaining: String, suggested: int, text_height: float) -> int:
+	var breaks: PackedInt32Array = TextServerManager.get_primary_interface().string_get_character_breaks(remaining, dialogue_text.language)
+	if breaks.is_empty():
+		# 极端文本服务回退；至少推进一个字符，不进入死循环。
+		return 1
+		
+	var hi: int = breaks.size() - 1
+	if suggested > 0:
+		while hi > 0 and breaks[hi] > suggested:
+			hi -= 1
+			
+	var candidate: int = breaks[hi]
+	if candidate > 0 and _page_fits(_page_display_text(remaining.substr(0, candidate), true), text_height):
+		return candidate
+		
+	# 正常情况下候选已经是第 3 行的起点。只在候选重新排版后
+	# 超限时查找更短的可容纳前缀。
+	var lo: int = 0
+	var best: int = 0
+	while lo <= hi:
+		var mid: int = lo + ((hi - lo) >> 1)
+		var cut: int = breaks[mid]
+		if cut > 0 and _page_fits(_page_display_text(remaining.substr(0, cut), true), text_height):
+			best = cut
+			lo = mid + 1
+		else:
+			hi = mid - 1
+			
+	# 单个复合字符本身超出可用空间时不丢失原文，也不无限重试。
+	return best if best > 0 else maxi(1, breaks[0])
+
+# 分页只属于展示层；控制器仍持有完整原始对白及唯一 read_key。
+func _split_dialogue_pages(content: String, text_height: float) -> Array[String]:
+	var pages: Array[String] = []
+	var remaining: String = content.replace("\r\n", "\n").replace("\r", "\n")
+	if remaining.is_empty():
+		pages.append("")
+		return pages
+		
+	while not remaining.is_empty():
+		if _page_fits(remaining, text_height):
+			pages.append(remaining)
+			break
+			
+		var count: int = dialogue_text.get_line_count()
+		# 优先每页两行；遇到字体回退等较高字形时允许仅显示一行。
+		var suggested: int = remaining.length()
+		if count > DIALOGUE_LINES_PER_PAGE:
+			suggested = dialogue_text.get_line_range(DIALOGUE_LINES_PER_PAGE).x
+		elif count > 1:
+			suggested = dialogue_text.get_line_range(1).x
+			
+		var cut: int = clampi(_safe_page_cut(remaining, suggested, text_height), 1, remaining.length())
+		pages.append(remaining.substr(0, cut))
+		remaining = remaining.substr(cut)
+		# 若显式末尾换行造成最后一个空行，用空白页保留其分页语义。
+		# 空白页也必须正常发出完成信号，而不能卡在打字状态。
+		if remaining.is_empty():
+			if pages[-1].ends_with("\n"):
+				pages.append("")
+			break
+			
+	return pages
+
+func has_more_pages() -> bool:
+	return _current_page_index + 1 < _dialogue_pages.size()
+
+func _show_page(page_index: int) -> void:
+	_current_page_index = page_index
+	dialogue_text.text = _page_display_text(_dialogue_pages[page_index], has_more_pages())
 	_start_typing()
 
 # 开始逐字显示
@@ -169,8 +283,9 @@ func _finish_typing() -> void:
 	is_typing = false
 	next_indicator.modulate.a = 1.0
 	next_indicator.self_modulate = hover_modulate if indicator_hovered else normal_modulate
-	
-	typing_finished.emit()
+	page_finished.emit()
+	if not has_more_pages():
+		typing_finished.emit()
 
 # 补全文字或请求下一句
 func request_advance() -> void:
@@ -179,6 +294,11 @@ func request_advance() -> void:
 		
 	if is_typing:
 		_finish_typing()
+		return
+
+	if has_more_pages():
+		page_advance_requested.emit()
+		_show_page(_current_page_index + 1)
 		return
 		
 	line_active = false
@@ -203,7 +323,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		):
 			_consume_restore_release = true
 			get_viewport().set_input_as_handled()
-			_request_hide()
+			# GUI 未消费的空白左击可恢复；不受键盘编辑焦点限制。
+			hide_requested.emit()
 		return
 
 	if playback_suspended or UIManager.has_blocking_ui() or not is_visible_in_tree() or not line_active:
@@ -412,7 +533,7 @@ func _input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 			return
 			
-
+			
 	if _can_open_backlog() and _can_use_backlog_shortcut() and _is_backlog_open_event(event):
 		_reset_skip_shortcut()
 		get_viewport().set_input_as_handled()
@@ -533,11 +654,14 @@ func _request_hide() -> void:
 func end_dialogue() -> void:
 	if typing_tween != null and typing_tween.is_valid():
 		typing_tween.kill()
+		
 	typing_tween = null
 	line_active = false
 	is_typing = false
 	manually_hidden = false
 	playback_suspended = false
+	_dialogue_pages.clear()
+	_current_page_index = 0
 	next_indicator.modulate.a = 0.0
 	hide()
 

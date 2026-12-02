@@ -32,6 +32,8 @@ func _ready() -> void:
 	advance_timer.timeout.connect(_on_advance_timeout)
 	
 	dialogue_box.advance_requested.connect(_on_advance_requested)
+	dialogue_box.page_finished.connect(_on_page_finished)
+	dialogue_box.page_advance_requested.connect(_on_page_advance_requested)
 	dialogue_box.typing_finished.connect(_on_typing_finished)
 	dialogue_box.auto_play_toggled.connect(_set_auto_play)
 	dialogue_box.skip_toggled.connect(_set_skip)
@@ -108,8 +110,14 @@ func _on_typing_finished() -> void:
 		_history_scene_name,
 		GameSession.get_history_context()
 	)
-	
+
+# 每一页打字完成后都可安排自动播放，历史只在整句完成时写入。
+func _on_page_finished() -> void:
 	_schedule_next_advance()
+
+# 手动或自动翻到下一页时，取消上一页安排的推进计时。
+func _on_page_advance_requested() -> void:
+	advance_timer.stop()
 
 # 接收对话框的下一句请求
 func _on_advance_requested() -> void:

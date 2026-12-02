@@ -42,10 +42,12 @@ func _ready() -> void:
 	# 运行时隐藏面板并清理编辑用的示例节点。
 	hide()
 	_clear_entries()
+	
 	close_button.pressed.connect(_request_close)
 	scroll.get_v_scroll_bar().theme_type_variation = &"BacklogScrollBar"
 	scroll.get_v_scroll_bar().focus_mode = Control.FOCUS_NONE
 	visibility_changed.connect(_on_visibility_changed)
+	DialogueHistory.cleared.connect(_on_history_cleared)
 	entries.sort_children.connect(_on_page_layout_sorted)
 	scroll.sort_children.connect(_on_page_layout_sorted)
 
@@ -76,6 +78,24 @@ func _on_visibility_changed() -> void:
 		_opening = false
 		_loading_older = false
 		_page_anchor = null
+
+# 会话清空时废弃所有旧页及异步回调，不通过记录内容判断会话身份。
+func _on_history_cleared() -> void:
+	_open_generation += 1
+	_opening = false
+	_loading_older = false
+	_history_end = 0
+	_loaded_begin = 0
+	_first_entry = {}
+	_first_record = null
+	_page_anchor = null
+	_page_anchor_y = 0.0
+	_clear_entries()
+	if visible:
+		_request_close()
+		# 若未来有叠加模态，关闭路径可能拒绝；至少不得继续显示旧会话。
+		if visible:
+			_add_group("暂无回顾")
 
 # 先由 UIManager 处理模态输入，关闭事件不得穿透。
 func handle_modal_input(event: InputEvent) -> bool:
@@ -136,39 +156,39 @@ func _add_group(primary_text: String, secondary_text: String = "") -> void:
 	var group := GROUP_SCENE.instantiate() as HBoxContainer
 	var day_label: Label = group.get_node("DayLabel")
 	var week_label: Label = group.get_node("WeekLabel")
-
+	
 	day_label.text = primary_text
 	week_label.text = secondary_text
 	week_label.visible = not secondary_text.is_empty()
-
+	
 	entries.add_child(group)
 
 # 只转换显示文字，不修改游戏日或存档数据。
 func _format_day_title(day: int) -> String:
 	if day < 1 or day > 9999:
 		return "第 %d 天" % day
-
+		
 	var digits := str(day)
 	var number_text := ""
 	var pending_zero := false
-
+	
 	for i in range(digits.length()):
 		var digit: int = digits.substr(i, 1).to_int()
 		var place: int = digits.length() - i - 1
-
+		
 		if digit == 0:
 			pending_zero = not number_text.is_empty()
 			continue
-
+			
 		if pending_zero:
 			number_text += CHINESE_DIGITS[0]
 			pending_zero = false
-
+			
 		# 十至十九省略开头的“一”，百位之后的“一十”保留。
 		if not (digit == 1 and place == 1 and i == 0):
 			number_text += CHINESE_DIGITS[digit]
 		number_text += CHINESE_PLACES[place]
-
+		
 	return "第%s天" % number_text
 
 # 显示地点标题。
@@ -180,8 +200,10 @@ func _add_location(value: String) -> void:
 
 # 格式化游戏内时间，未知时间留空。
 func _format_history_time(context: Dictionary) -> String:
-	var hour: int = int(context.get("time_hour", -1))
-	var minute: int = int(context.get("time_minu", -1))
+	var hour: Variant = context.get("time_hour")
+	var minute: Variant = context.get("time_minu")
+	if not hour is int or not minute is int:
+		return ""
 	
 	if hour < 0 or hour > 23 or minute < 0 or minute > 59:
 		return ""
@@ -198,18 +220,18 @@ func _get_group_info(context: Dictionary) -> Dictionary:
 	var history_layer: String = str(context.get("layer", ""))
 	var chapter: String = str(context.get("chapter_id", ""))
 	var scene: String = str(context.get("scene", ""))
-	var day: int = int(context.get("day", 0))
+	var day: Variant = context.get("day", 0)
 	
 	var group_key: Array = []
 	var primary_text: String = scene
 	var secondary_text: String = ""
 	
-	if history_layer == "life" and day > 0:
+	if history_layer == "life" and day is int and day > 0:
 		group_key = [history_layer, "day", day]
 		primary_text = _format_day_title(day)
 		
-		var week: int = int(context.get("week", 0))
-		if week >= 1 and week <= 7:
+		var week: Variant = context.get("week", 0)
+		if week is int and week >= 1 and week <= 7:
 			secondary_text = WEEKDAY_NAMES[week - 1]
 	else:
 		group_key = [
