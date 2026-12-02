@@ -6,6 +6,8 @@ const SKIP_ICON := preload("res://assets/ui/icons/dialogue_skip.svg")
 const SKIP_ACTIVE_ICON := preload("res://assets/ui/icons/dialogue_skip_active.svg")
 const SKIP_DISABLED_ICON := preload("res://assets/ui/icons/dialogue_skip_disabled.svg")
 
+const BACKLOG_WHEEL_QUIET_MSEC: int = 200
+
 @onready var portrait_frame: PanelContainer = $PortraitFrame
 @onready var avatar: TextureRect = $PortraitFrame/Avatar
 @onready var name_plate: PanelContainer = $DialogueContent/NamePlate
@@ -33,19 +35,25 @@ signal skip_toggled(enabled: bool)
 signal backlog_requested
 signal hide_requested
 
+var _backlog_wheel_block_until: int = 0
+
 var playback_suspended: bool = false
 var manually_hidden: bool = false
 var _consume_restore_release: bool = false
+
 var typing_tween: Tween
 var typing_speed_multiplier: float = 1.0
+
 var skip_available: bool = false
 var skip_hint_timer: Timer
 var skip_ctrl_down: bool = false
 var skip_ctrl_armed: bool = false
+
 var indicator_tween: Tween
 var indicator_hovered: bool = false
 var is_typing: bool = false
 var line_active: bool = false
+
 var body_style: StyleBoxFlat
 var border_normal_color: Color
 var border_hover_color: Color
@@ -404,9 +412,17 @@ func _input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 			return
 			
+
 	if _can_open_backlog() and _can_use_backlog_shortcut() and _is_backlog_open_event(event):
 		_reset_skip_shortcut()
 		get_viewport().set_input_as_handled()
+		
+		# 消费关闭回顾后尚未结束的滚轮输入。
+		if event is InputEventMouseButton:
+			if Time.get_ticks_msec() < _backlog_wheel_block_until:
+				suppress_backlog_wheel_reopen()
+				return
+				
 		_request_backlog()
 		return
 		
@@ -524,3 +540,9 @@ func end_dialogue() -> void:
 	playback_suspended = false
 	next_indicator.modulate.a = 0.0
 	hide()
+
+# 防止关闭回顾后连续滚轮输入再次打开面板。
+func suppress_backlog_wheel_reopen() -> void:
+	_backlog_wheel_block_until = (
+		Time.get_ticks_msec() + BACKLOG_WHEEL_QUIET_MSEC
+	)

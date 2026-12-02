@@ -293,8 +293,12 @@ func _on_backlog_visibility_changed() -> void:
 		return
 		
 	_backlog_active = backlog_panel.visible
+	
 	if _backlog_active:
 		hide_hint.dismiss()
+	else:
+		dialogue_box.suppress_backlog_wheel_reopen()
+		
 	_sync_dialogue_presentation()
 
 func _toggle_dialogue_hidden() -> void:

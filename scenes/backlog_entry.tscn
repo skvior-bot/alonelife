@@ -33,7 +33,7 @@ custom_minimum_size = Vector2(64, 0)
 layout_mode = 2
 size_flags_horizontal = 0
 size_flags_vertical = 0
-theme_override_constants/margin_top = 12
+theme_override_constants/margin_top = 11
 
 [node name="Timestamp" type="Label" parent="HBoxContainer/Row/TimeColumn" unique_id=190203556]
 layout_mode = 2
@@ -45,6 +45,7 @@ horizontal_alignment = 2
 
 [node name="DialogueCard" type="PanelContainer" parent="HBoxContainer/Row" unique_id=210061775]
 layout_mode = 2
+size_flags_horizontal = 2
 mouse_filter = 2
 theme_type_variation = &"BacklogEntryCard"
 
@@ -61,7 +62,10 @@ text = "GPT"
 
 [node name="Body" type="Label" parent="HBoxContainer/Row/DialogueCard/Column" unique_id=182581818]
 custom_minimum_size = Vector2(438, 0)
+custom_maximum_size = Vector2(438, -1)
 layout_mode = 2
 theme_type_variation = &"BacklogBody"
 text = "欢迎回家喵！今天也一起制作游戏吧。"
+horizontal_alignment = 3
 autowrap_mode = 3
+justification_flags = 35
